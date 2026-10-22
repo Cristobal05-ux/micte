@@ -1,0 +1,20 @@
+{
+  "moneda": "CAD",
+  "intervaloBanner": 4000,
+  "logo": "./imagenes/mictepng.webp",
+  "banners": [
+    {"imagen": "./imagenes/banner-catalogo-1.webp", "alt": "Micté. Arte mexicano que cuenta historias.", "posicion": "center", "titulo": "Micté", "subtitulo": "Arte mexicano que cuenta historias."},
+    {"imagen": "./imagenes/banner-catalogo-2.webp", "alt": "La tradición artesanal de Capula.", "posicion": "center", "titulo": "Tradición que trasciende.", "subtitulo": "De Capula, para tu hogar."},
+    {"imagen": "./imagenes/banner-catalogo-3.webp", "alt": "Detalles de nuestra colección de catrinas.", "posicion": "center", "titulo": "Arte que perdura.", "subtitulo": "Cada pieza cuenta una historia."}
+  ],
+  "productos": [
+    {"id": "cat-003", "nombre": "Catrina 01", "imagen": "./imagenes/Post_3.webp", "imagenAlt": "Catrina artesanal de la colección Micté", "posicionImagen": "center", "disponibilidad": "disponible", "precioCentavos": 24500, "descripcion": "Aquí puedes escribir la historia, el acabado y los detalles de esta pieza."},
+    {"id": "cat-004", "nombre": "Catrina 02", "imagen": "./imagenes/Post_4.webp", "imagenAlt": "Segunda catrina de la colección Micté", "posicionImagen": "center", "disponibilidad": "disponible", "precioCentavos": 29000, "descripcion": "Aquí puedes escribir la historia, el acabado y los detalles de esta pieza."},
+    {"id": "cat-005", "nombre": "Catrina 03", "imagen": "./imagenes/Post_5.webp", "imagenAlt": "Tercera catrina de la colección Micté", "posicionImagen": "center", "disponibilidad": "agotada", "precioCentavos": 34000, "descripcion": "Aquí puedes escribir la historia, el acabado y los detalles de esta pieza."},
+    {"id": "cat-006", "nombre": "Catrina 04", "imagen": "./imagenes/Post_6.webp", "imagenAlt": "Cuarta catrina de la colección Micté", "posicionImagen": "center", "disponibilidad": "disponible", "precioCentavos": 49000, "descripcion": "Aquí puedes escribir la historia, el acabado y los detalles de esta pieza."},
+    {"id": "cat-010", "nombre": "Catrina 05", "imagen": "./imagenes/Post_10.webp", "imagenAlt": "Quinta catrina de la colección Micté", "posicionImagen": "center", "disponibilidad": "disponible", "precioCentavos": 31000, "descripcion": "Aquí puedes escribir la historia, el acabado y los detalles de esta pieza."},
+    {"id": "cat-011", "nombre": "Catrina 06", "imagen": "./imagenes/Post_11.webp", "imagenAlt": "Sexta catrina de la colección Micté", "posicionImagen": "center", "disponibilidad": "agotada", "precioCentavos": 36500, "descripcion": "Aquí puedes escribir la historia, el acabado y los detalles de esta pieza."},
+    {"id": "cat-012", "nombre": "Catrina 07", "imagen": "./imagenes/Post_12.webp", "imagenAlt": "Séptima catrina de la colección Micté", "posicionImagen": "center", "disponibilidad": "disponible", "precioCentavos": 28000, "descripcion": "Aquí puedes escribir la historia, el acabado y los detalles de esta pieza."},
+    {"id": "cat-013", "nombre": "Catrina 08", "imagen": "./imagenes/Post_13.webp", "imagenAlt": "Octava catrina de la colección Micté", "posicionImagen": "center", "disponibilidad": "disponible", "precioCentavos": 42000, "descripcion": "Aquí puedes escribir la historia, el acabado y los detalles de esta pieza."}
+  ]
+}

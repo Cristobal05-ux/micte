@@ -1,0 +1,164 @@
+/* ==========================================================================
+   1. FUENTES Y VARIABLES GLOBALES
+   ========================================================================== */
+@font-face {
+  font-family: "Imperial Script";
+  src: url("../fonts/imperial-script-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Montserrat";
+  src: url("../fonts/montserrat-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --color-background: #251c17;
+  --color-text: #f5eddb;
+  --color-muted: #c6bbab;
+  --color-line: #796a57;
+  --color-accent: #7b271f;
+  --color-accent-border: #a36c51;
+  --font-display: "Imperial Script", cursive;
+  --font-body: "Montserrat", Arial, sans-serif;
+  --page-gutter: clamp(24px, 6.15vw, 126px);
+  --page-max: 1800px;
+  --header-height: calc(clamp(56px, 5.7vw, 116px) + 27px);
+  --fade-height: clamp(80px, 14svh, 150px);
+
+  /* ENCUADRE DE LA CATRINA */
+  --catrina-ancho: clamp(420px, 48vw, 760px);
+  --catrina-arriba: clamp(90px, 14svh, 180px);
+  --catrina-derecha: clamp(5px, 6vw, 54px);
+}
+
+@media (max-width: 1100px) {
+  :root {
+    --header-height: 99px;
+    --catrina-ancho: clamp(300px, 40vw, 440px);
+    --catrina-arriba: clamp(130px, 18svh, 190px);
+    --catrina-derecha: -40px;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --header-height: 100px;
+  }
+}
+
+/* ==========================================================================
+   2. RESET Y ESTILOS BASE
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-y: auto;
+  scroll-padding-top: calc(var(--header-height) + 24px);
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: #000;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+button:disabled { opacity: 1; cursor: default; }
+a { color: inherit; }
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 7px;
+}
+
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+input, textarea, select, .primary-nav a { 
+  font-family: var(--font-body); 
+}
+
+/* ==========================================================================
+   3. COMPONENTES DE LAYOUT GENERAL
+   ========================================================================== */
+.container {
+    width: min(88%, 1400px);
+    margin-inline: auto;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 22px;
+  z-index: 110;
+  padding: 12px 18px;
+  background: var(--color-text);
+  color: var(--color-background);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+/* ==========================================================================
+   AJUSTES RESPONSIVE GENERALES
+   ========================================================================== */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --page-gutter: 20px;
+    --fade-height: 110px;
+  }
+
+  .container {
+    width: min(calc(100% - 40px), 1400px);
+  }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --page-gutter: 16px;
+  }
+
+  .container {
+    width: min(calc(100% - 32px), 1400px);
+  }
+}

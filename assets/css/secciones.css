@@ -1,0 +1,586 @@
+/* ==========================================================================
+   1. SECCIÃ“N ESLOGAN
+   ========================================================================== */
+.next-section {
+  min-height: 80svh;
+  padding-block: clamp(100px, 14vw, 190px);
+  background: #4d1411;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+#siguiente-apartado {
+  min-height: auto;
+  display: grid;
+  justify-content: normal;
+  justify-items: stretch;
+  align-items: auto;
+  padding-block: clamp(25px, 3vw, 50px) clamp(70px, 8vw, 120px);
+  background: #4d1411;
+}
+
+.slogan-reveal {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  text-align: center;
+  color: var(--color-text, #f5eddb);
+  font-family: var(--font-display);
+}
+
+.slogan-line {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  font-family: var(--font-display);
+  font-size: clamp(48px, 5.5vw, 90px);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.25;
+}
+
+.slogan-line--secondary {
+  margin-top: clamp(12px, 2vw, 10px);
+  font-size: clamp(20px, 1.7vw, 46px);
+  font-family: var(--font-body);
+}
+
+.slogan-mask {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.16em 0.08em;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.slogan-fragment {
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+.slogan-reveal.is-ready .slogan-fragment {
+  opacity: 0;
+  transform: translate3d(0, 110%, 0) rotate(1.5deg);
+  transition: transform 1700ms cubic-bezier(0.16, 1, 0.3, 1), opacity 1100ms ease;
+  transition-delay: var(--espera, 0ms);
+}
+
+.slogan-reveal.is-ready.is-visible .slogan-fragment {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slogan-reveal.is-ready .slogan-fragment { opacity: 1; transform: none; transition: none; }
+}
+
+/* ==========================================================================
+   2. GALERÃA ARCO Y ACCIÃ“N AL CATÃLOGO
+   ========================================================================== */
+.galeria-arco {
+  --foto-ancho: clamp(140px, 16vw, 240px);
+  width: 100%;
+  min-width: 0;
+  margin-top: clamp(24px, 4vw, 56px);
+}
+
+.arco-ventana { position: relative; width: 100%; overflow-x: auto; }
+.arco-pista { display: flex; gap: clamp(16px, 2vw, 32px); padding: 24px; }
+
+.arco-foto {
+  display: block;
+  flex: 0 0 auto;
+  width: var(--foto-ancho);
+  height: calc(var(--foto-ancho) * 4 / 3);
+  box-sizing: border-box;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  background: #251c17;
+  border: 3px solid var(--color-text, #f5eddb);
+  border-radius: 18px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.galeria-arco.is-arco .arco-ventana { height: var(--arco-alto); overflow: hidden; }
+.galeria-arco.is-arco .arco-pista { position: relative; display: block; height: 100%; padding: 0; }
+.galeria-arco.is-arco .arco-foto {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: center;
+  visibility: hidden;
+  backface-visibility: hidden;
+}
+.galeria-arco.is-arco .arco-foto.is-en-arco { visibility: visible; }
+.galeria-arco.is-arco.arco-activo .arco-foto.is-en-arco { will-change: transform; }
+.galeria-arco.is-arco .arco-ventana { contain: layout paint; }
+
+/* La altura queda reservada mientras se descargan y decodifican las fotos. */
+.galeria-arco.is-cargando .arco-ventana {
+  height: var(--arco-alto, calc(var(--foto-ancho) * 4 / 3 + 80px));
+  overflow: hidden;
+}
+.galeria-arco.is-cargando .arco-pista { visibility: hidden; }
+.galeria-arco .arco-foto[hidden],
+.galeria-arco .arco-estado[hidden],
+.galeria-arco .arco-reintentar[hidden] { display: none !important; }
+.arco-estado {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  color: var(--color-text, #f5eddb);
+  font-family: var(--font-body, "Montserrat", sans-serif);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.arco-estado p { margin: 0; }
+.arco-reintentar {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+.arco-reintentar:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+
+.arco-ventana:focus-visible { outline: 1px solid var(--color-text); outline-offset: -4px; }
+
+.catalogo-accion {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding-inline: 24px;
+  margin-top: -80px;
+}
+
+/* ==========================================================================
+   3. SECCIÃ“N DESTACADA
+   ========================================================================== */
+.destacada-section {
+  --alto-difuminado: clamp(140px, 22vw, 320px);
+  --oscuridad-fondo: 0.45;
+
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  min-height: 100svh;
+  box-sizing: border-box;
+  margin-top: -200px;
+  background-color: #251c17;
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, var(--oscuridad-fondo)), rgba(0, 0, 0, var(--oscuridad-fondo))),
+    url("../../imagenes/fondo_destacado.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding-top: var(--alto-difuminado);
+  padding-bottom: 80px;
+}
+
+.destacada-section::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: var(--alto-difuminado);
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #4d1411 0%, rgba(77, 20, 17, 0.95) 15%, rgba(77, 20, 17, 0.72) 38%, rgba(77, 20, 17, 0.35) 65%, rgba(77, 20, 17, 0.10) 84%, rgba(77, 20, 17, 0) 100%);
+}
+
+.destacada-contenido {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 90px);
+  padding-block: 32px;
+
+  margin-top: -80px;
+}
+
+.destacada-panel {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  padding: clamp(28px, 3.5vw, 56px);
+  color: #f5eddb;
+  background: linear-gradient(135deg, rgba(237, 231, 221, 0.13), rgba(237, 231, 221, 0.02) 45%, rgba(146, 83, 51, 0.12)), rgba(32, 28, 26, 0.9);
+  border: 1px solid rgba(245, 237, 219, 0.2);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+@supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
+  .destacada-panel {
+    background: linear-gradient(135deg, rgba(237, 231, 221, 0.13), rgba(237, 231, 221, 0.02) 45%, rgba(146, 83, 51, 0.12)), rgba(32, 28, 26, 0.78);
+    -webkit-backdrop-filter: blur(18px) saturate(115%);
+    backdrop-filter: blur(18px) saturate(115%);
+  }
+}
+
+.destacada-etiqueta {
+  margin: 0 0 20px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d8c4ad;
+}
+
+.destacada-titulo {
+  margin: 0 0 24px;
+  font-family: var(--font-display);
+  font-size: clamp(52px, 5.5vw, 88px);
+  line-height: 1.12;
+  color: #f5eddb;
+  overflow-wrap: anywhere;
+}
+
+.destacada-descripcion {
+  margin: 0;
+  max-width: 45ch;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.85;
+  color: #e3dace;
+  white-space: pre-line;
+}
+
+.destacada-detalles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 30px 0;
+  padding-top: 24px;
+  border-top: 1px solid rgba(245, 237, 219, 0.16);
+}
+
+.destacada-detalles dt { margin-bottom: 8px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #c6bbab; }
+.destacada-detalles dd { margin: 0; font-size: 14px; line-height: 1.6; color: #f5eddb; overflow-wrap: anywhere; }
+
+.destacada-figura {
+  order: -1;
+  padding: 12px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  min-width: 0;
+  width: fit-content;
+  border: 1px solid rgba(245, 237, 219, 0.45);
+  border-radius: 22px;
+  background: rgba(37, 28, 23, 0.18);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(245, 237, 219, 0.1);
+  animation: flotar-catrina 7s ease-in-out infinite;
+}
+
+.destacada-imagen {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(380px, 70svh, 780px);
+  object-fit: cover;
+  object-position: center;
+  border-radius: 14px;
+}
+
+@keyframes flotar-catrina {
+  0%, 100% {
+    transform: translateY(0);
+    border-color: rgba(245, 237, 219, 0.45);
+    box-shadow: 
+      0 20px 45px rgba(0, 0, 0, 0.25), 
+      inset 0 1px 0 rgba(245, 237, 219, 0.1),
+      0 0 0px rgba(218, 155, 74, 0); /* Luz externa apagada */
+  }
+
+  50% {
+    transform: translateY(-12px);
+    /* 1. Borde completamente sÃ³lido y brillante */
+    border-color: rgba(245, 237, 219, 1); 
+    box-shadow: 
+      0 25px 50px rgba(0, 0, 0, 0.40), 
+      /* 2. Luz interior mÃ¡s visible (subiÃ³ de 0.15 a 0.35) */
+      inset 0 0 25px rgba(218, 155, 74, 0.35), 
+      /* 3. Luz exterior mÃ¡s amplia e intensa (subiÃ³ de 35px a 55px y opacidad de 0.35 a 0.65) */
+      0 0 55px rgba(218, 155, 74, 0.65); 
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destacada-figura { animation: none; }
+}
+
+@media (max-width: 800px) {
+  .destacada-contenido { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .destacada-figura { order: -1; }
+  .destacada-imagen { height: clamp(320px, 60svh, 540px); }
+  .destacada-panel { max-width: 560px; margin-inline: auto; }
+}
+
+/* ==========================================================================
+   ANIMACIÃ“N DE REVELADO (SCROLL) PARA LA SECCIÃ“N DESTACADA
+   ========================================================================== */
+
+.destacada-panel {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 1800ms cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 1800ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.destacada-figura {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 1800ms cubic-bezier(0.16, 1, 0.3, 1) 400ms, 
+              transform 1800ms cubic-bezier(0.16, 1, 0.3, 1) 400ms;
+}
+
+/* Estado final: cuando JavaScript detecte el scroll y agregue la clase */
+.destacada-section.is-visible .destacada-panel,
+.destacada-section.is-visible .destacada-figura {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Respeto a usuarios que prefieren sin animaciones en su sistema operativo */
+@media (prefers-reduced-motion: reduce) {
+  .destacada-panel, 
+  .destacada-figura {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .catalogo-accion {
+    margin-top: 15px; /* Esto quita el corte recto de las fotos */
+  }
+  .galeria-arco {
+    --foto-ancho: clamp(90px, 22vw, 130px); /* Esto hace que el abanico quepa en el celular */
+    margin-bottom: 20px;
+  }
+}
+/* ==========================================================================
+   AJUSTES MÓVILES FINALES — ESLOGAN, CARRUSEL Y DESTACADA
+   ========================================================================== */
+@media (max-width: 700px) {
+  #siguiente-apartado {
+    padding-block: 54px 64px;
+    overflow: hidden;
+  }
+
+  .slogan-reveal {
+    padding-inline: 2px;
+  }
+
+  .slogan-line {
+    font-size: clamp(40px, 12vw, 56px);
+    line-height: 1.02;
+  }
+
+  .slogan-line--secondary {
+    margin-top: 18px;
+    font-size: clamp(14px, 4.1vw, 18px);
+    line-height: 1.55;
+  }
+
+  /* Mantiene las dos frases del título como líneas claras en móvil. */
+  .slogan-line .slogan-mask {
+    display: block;
+    width: 100%;
+    padding: .08em 0;
+  }
+
+  /* ----------------------------------------------------------
+     El arco de escritorio se convierte en carrusel táctil.
+     Se fuerzan estas reglas incluso si el JS añadió .is-arco
+     o transforms inline.
+     ---------------------------------------------------------- */
+  .galeria-arco,
+  .galeria-arco.is-arco,
+  .galeria-arco.is-cargando {
+    --foto-ancho: min(74vw, 286px);
+    width: 100%;
+    margin-top: 34px;
+    margin-bottom: 0;
+  }
+
+  .arco-ventana,
+  .galeria-arco.is-arco .arco-ventana,
+  .galeria-arco.is-cargando .arco-ventana {
+    width: 100%;
+    height: auto !important;
+    min-height: 0;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    contain: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 18px;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+
+  .arco-ventana::-webkit-scrollbar {
+    display: none;
+  }
+
+  .arco-pista,
+  .galeria-arco.is-arco .arco-pista {
+    position: static;
+    display: flex;
+    align-items: stretch;
+    width: max-content;
+    height: auto !important;
+    gap: 14px;
+    padding: 8px 18px 22px;
+    visibility: visible !important;
+  }
+
+  .arco-foto,
+  .galeria-arco.is-arco .arco-foto,
+  .galeria-arco.is-arco .arco-foto.is-en-arco {
+    position: relative;
+    inset: auto;
+    flex: 0 0 var(--foto-ancho);
+    width: var(--foto-ancho);
+    height: auto;
+    aspect-ratio: 3 / 4;
+    visibility: visible;
+    transform: none !important;
+    transform-origin: center;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    border-width: 2px;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .16);
+  }
+
+  .galeria-arco.is-arco.arco-activo .arco-foto.is-en-arco {
+    will-change: auto;
+  }
+
+  .catalogo-accion {
+    margin-top: 8px;
+    padding-inline: 20px;
+  }
+
+  .catalogo-accion .boton-catalogo {
+    width: min(100%, 290px);
+    min-height: 54px;
+    padding: 15px 24px;
+  }
+
+  /* La sección destacada deja de solaparse con el carrusel. */
+  .destacada-section {
+    --alto-difuminado: 110px;
+    min-height: auto;
+    margin-top: 0;
+    padding-top: 92px;
+    padding-bottom: 64px;
+    background-attachment: scroll;
+    background-position: center top;
+  }
+
+  .destacada-section::before {
+    height: 120px;
+  }
+
+  .destacada-contenido {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-top: 0;
+    padding-block: 0;
+  }
+
+  .destacada-figura {
+    order: -1;
+    width: min(100%, 360px);
+    padding: 8px;
+    border-radius: 18px;
+    animation: none;
+  }
+
+  .destacada-imagen {
+    width: 100%;
+    height: auto;
+    max-height: 70svh;
+    aspect-ratio: auto;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
+  .destacada-panel {
+    max-width: none;
+    margin-inline: 0;
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .destacada-etiqueta {
+    margin-bottom: 12px;
+    font-size: 10px;
+  }
+
+  .destacada-titulo {
+    margin-bottom: 16px;
+    font-size: clamp(46px, 14vw, 64px);
+    line-height: 1;
+  }
+
+  .destacada-descripcion {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .destacada-detalles {
+    gap: 16px;
+    margin: 24px 0;
+    padding-top: 20px;
+  }
+
+  .destacada-enlace {
+    width: 100%;
+    min-height: 54px;
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  #siguiente-apartado {
+    padding-top: 44px;
+  }
+
+  .slogan-line {
+    font-size: clamp(37px, 11.8vw, 50px);
+  }
+
+  .galeria-arco,
+  .galeria-arco.is-arco,
+  .galeria-arco.is-cargando {
+    --foto-ancho: min(78vw, 278px);
+  }
+
+  .destacada-detalles {
+    grid-template-columns: 1fr 1fr;
+  }
+}

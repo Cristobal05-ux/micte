@@ -1,0 +1,63 @@
+/* Complemento independiente: no modifica fuentes, mÃ¡rgenes ni navegaciÃ³n. */
+.micte-monarch-stage {
+  position: absolute;
+  top: var(--header-height, 100px);
+  right: 0;
+  bottom: var(--fade-height, 150px);
+  left: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.micte-monarch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 126px;
+  height: 105px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+/* Restablece el tamaÃ±o del SVG frente a las reglas generales de los iconos. */
+.micte-monarch > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: none;
+  overflow: visible;
+}
+.micte-monarch__wing {
+  transform-box: view-box;
+  transform-origin: 60px 48px;
+  animation: micte-monarch-flap 180ms ease-in-out infinite alternate;
+}
+.micte-monarch__wing--right { animation-delay: -12ms; }
+@keyframes micte-monarch-flap {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(.23); }
+}
+.micte-monarch-toggle {
+  position: absolute;
+  bottom: calc(var(--fade-height, 150px) + 16px);
+  right: 16px;
+  z-index: 4;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #a3927866;
+  border-radius: 4px;
+  background: #251c17e6;
+  color: #f5eddb;
+  font: 400 11px/1.3 var(--font-body, sans-serif);
+  letter-spacing: .025em;
+  cursor: pointer;
+}
+.micte-monarch-toggle[hidden] { display: none; }
+.micte-monarch-toggle:focus-visible { outline: 2px solid #f5eddb; outline-offset: 3px; }
+@media (max-width: 700px), (prefers-reduced-motion: reduce) {
+  .micte-monarch-stage, .micte-monarch-toggle { display: none; }
+  .micte-monarch__wing { animation: none; }
+}
