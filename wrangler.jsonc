@@ -1,16 +1,18 @@
 {
   "name": "micte",
+  "main": "./src/index.js",
   "compatibility_date": "2026-10-22",
 
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   },
 
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "micte_db",
-      "database_id": "postgresql://neondb_owner:npg_ND8vk2mpWoGf@ep-delicate-tree-b7kausq4-pooler.c-13.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+      "database_id": "7d76885c-5a04-4761-ab00-b7b86d1d704f"
     }
   ]
 }
