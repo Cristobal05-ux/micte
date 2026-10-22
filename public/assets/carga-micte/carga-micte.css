@@ -1,0 +1,114 @@
+/* Carga compartida de Micté. Estilos aislados de las tres páginas. */
+.mf-carga {
+  --mf-tamano: 118px;
+  --mf-offset: 0ms;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  background: rgba(19, 15, 13, .82);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 260ms ease, visibility 260ms;
+}
+.mf-carga.mf-activa { opacity: 1; visibility: visible; pointer-events: auto; }
+.mf-carga__contenido { display: grid; justify-items: center; gap: 22px; }
+.mf-carga__medallon {
+  position: relative;
+  box-sizing: content-box;
+  width: var(--mf-tamano);
+  height: var(--mf-tamano);
+  padding: 26px;
+  border-radius: 50%;
+  background: #f5eddb;
+  box-shadow: 0 16px 55px #0003;
+}
+.mf-carga__flor { position: relative; width: 100%; height: 100%; }
+.mf-carga .mf-carga__parte {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: contain;
+  pointer-events: none;
+  animation-duration: 1800ms;
+  animation-delay: var(--mf-offset);
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  animation-fill-mode: both;
+  animation-play-state: paused;
+}
+.mf-carga.mf-activa .mf-carga__parte { animation-play-state: running; }
+.mf-carga:not(.mf-activa) .mf-carga__parte { animation-name: none; }
+.mf-carga__texto {
+  margin: 0;
+  font: 500 10px/1.5 "Montserrat", sans-serif;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: #f5eddb;
+}
+.mf-carga__centro { animation-name: mf-centro; }
+@keyframes mf-centro {
+  0% { opacity: .6; transform: scale(.94); }
+  22%, 78% { opacity: 1; transform: scale(1); }
+  100% { opacity: .6; transform: scale(.94); }
+}
+.mf-petalo-0 { animation-name: mf-petalo-0; }
+@keyframes mf-petalo-0 {
+  0%, 0.0% { opacity: 0; transform: scale(.92); }
+  14.444%, 78% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(1); }
+}
+.mf-petalo-1 { animation-name: mf-petalo-1; }
+@keyframes mf-petalo-1 {
+  0%, 5.556% { opacity: 0; transform: scale(.92); }
+  20.0%, 78% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(1); }
+}
+.mf-petalo-2 { animation-name: mf-petalo-2; }
+@keyframes mf-petalo-2 {
+  0%, 11.111% { opacity: 0; transform: scale(.92); }
+  25.556%, 78% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(1); }
+}
+.mf-petalo-3 { animation-name: mf-petalo-3; }
+@keyframes mf-petalo-3 {
+  0%, 16.667% { opacity: 0; transform: scale(.92); }
+  31.111%, 78% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(1); }
+}
+.mf-petalo-4 { animation-name: mf-petalo-4; }
+@keyframes mf-petalo-4 {
+  0%, 22.222% { opacity: 0; transform: scale(.92); }
+  36.667%, 78% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(1); }
+}
+.mf-petalo-5 { animation-name: mf-petalo-5; }
+@keyframes mf-petalo-5 {
+  0%, 27.778% { opacity: 0; transform: scale(.92); }
+  42.222%, 78% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(1); }
+}
+.mf-petalo-6 { animation-name: mf-petalo-6; }
+@keyframes mf-petalo-6 {
+  0%, 33.333% { opacity: 0; transform: scale(.92); }
+  47.778%, 78% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(1); }
+}
+.mf-petalo-7 { animation-name: mf-petalo-7; }
+@keyframes mf-petalo-7 {
+  0%, 38.889% { opacity: 0; transform: scale(.92); }
+  53.333%, 78% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(1); }
+}
+@media (max-width: 600px) { .mf-carga { --mf-tamano: 96px; } }
+@media (prefers-reduced-motion: reduce) {
+  .mf-carga { transition: none; }
+  .mf-carga .mf-carga__parte { animation: none; opacity: 1; transform: none; }
+}
+@media print { .mf-carga { display: none !important; } }

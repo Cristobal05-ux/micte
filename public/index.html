@@ -1,52 +1,70 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#251c17">
-  <meta name="description" content="Micté. Catrinas artesanales elaboradas en México, con alma de reliquia.">
-  <title>Micté — Catrinas artesanales</title>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#251c17">
+    <meta name="description" content="Micté. Catrinas artesanales elaboradas en México, con alma de reliquia.">
+    <title>Micté — Catrinas artesanales</title>
 
-  <!-- Fuentes locales: se sirven desde el mismo dominio que la página. -->
-  <link rel="preload" href="./assets/fonts/imperial-script-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Fuentes locales: se sirven desde el mismo dominio que la página. -->
+    <link rel="preload" href="./assets/fonts/imperial-script-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 
-  <!-- Cambia esta versión cuando publiques una nueva versión de este CSS. -->
-  <link rel="stylesheet" href="./assets/css/base.css">
-  <link rel="stylesheet" href="./assets/css/layout.css?v=2">
-  <link rel="stylesheet" href="./assets/css/hero_intro.css">
-  <link rel="stylesheet" href="./assets/css/secciones.css">
-  <link rel="stylesheet" href="./assets/css/mariposa.css?v=2">
+    <!-- Cambia esta versión cuando publiques una nueva versión de este CSS. -->
+    <link rel="stylesheet" href="./assets/css/base.css">
+    <link rel="stylesheet" href="./assets/css/layout.css?v=2">
+    <link rel="stylesheet" href="./assets/css/hero_intro.css">
+    <link rel="stylesheet" href="./assets/css/secciones.css">
+    <link rel="stylesheet" href="./assets/css/mariposa.css?v=2">
 
-  <!-- JS -->
-  <script src="./assets/js/mariposa.js?v=2" defer></script>
-  <!-- <script src="./assets/js/main.js" defer></script> -->
-  <script src="./assets/js/layout.js?v=10" defer></script>
-  <script src="./assets/js/slogan.js?v=2" defer></script>
-  <script src="./assets/js/carrusel_arco.js?v=1" defer></script>
-  <script src="./assets/js/destacada.js?v=1" defer></script>
-</head>
+    <!-- JS -->
+    <script src="./assets/js/mariposa.js?v=2" defer></script>
+    <!-- <script src="./assets/js/main.js" defer></script> -->
+    <script src="./assets/js/layout.js?v=10" defer></script>
+    <script src="./assets/js/slogan.js?v=2" defer></script>
+    <script src="./assets/js/carrusel_arco.js?v=1" defer></script>
+    <script src="./assets/js/destacada.js?v=1" defer></script>
 
-<!-- Pantalla de bienvenida -->
-<div class="intro-micte" id="intro-micte">
-  <div class="intro-contenido">
-    <img class="intro-logo" src="./imagenes/mictepng.webp" alt="Logo Micté">
-    <p class="intro-frase">Arte mexicano que cuenta historias.</p>
-  </div>
+    <!-- Carga de recursos -->
+    <link
+      rel="preload"
+      href="./assets/carga-micte/flor_roja.webp"
+      as="image"
+      type="image/webp"
+    >
 
-  <button class="intro-omitir" type="button">
-    Omitir introducción
-  </button>
-</div>
+    <link
+      rel="stylesheet"
+      href="./assets/carga-micte/carga-micte.css?v=1"
+    >
 
-<script src="./assets/js/intro.js"></script>
+    <script
+      src="./assets/carga-micte/carga-micte.js?v=2"
+      defer
+    ></script>
 
-<body>
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  </head>
+  <body>
+    <!-- Pantalla de bienvenida -->
+    <div class="intro-micte" id="intro-micte">
+      <div class="intro-contenido">
+        <img class="intro-logo" src="./imagenes/mictepng.webp" alt="Logo Micté">
+        <p class="intro-frase">Arte mexicano que cuenta historias.</p>
+      </div>
+
+      <button class="intro-omitir" type="button">
+        Omitir introducción
+      </button>
+    </div>
+
+    <script src="./assets/js/intro.js"></script>
+
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
     <!-- =========================
-         HEADER
-    ========================== -->
+      HEADER
+      ========================== -->
     <div class="header-glass">
       <header class="site-header container">
         <a class="brand" href="./" aria-label="Micté, inicio">
@@ -62,26 +80,29 @@
 
         <div class="navigation" id="navigation">
           <nav class="primary-nav" aria-label="Navegación principal">
-            <button type="button" onclick="window.location.href='./catalogo.html'">Colección</button>
-            <button type="button">Proceso</button>
-            <button
-              type="button"
-              onclick="window.location.href='./nuestra-historia.html'"
-            >
+            <button type="button" data-micte-href="./catalogo.html">
+              Colección
+            </button>
+            <button type="button" data-micte-href="./nuestra-historia.html">
               Nuestra Historia
             </button>
             <button type="button">Idioma</button>
-            <button type="button" onclick="document.getElementById('contacto').scrollIntoView({behavior: 'smooth'})">Contacto</button>
+            <button
+              type="button"
+              onclick="
+                if (document.querySelector('.navigation.is-open')) {
+                  document.querySelector('.menu-toggle').click();
+                }
+                document.getElementById('contacto').scrollIntoView({
+                  behavior: 'smooth'
+                });
+              "
+            >
+              Contacto
+            </button>
           </nav>
 
           <div class="header-tools">
-            <button class="icon-button" type="button" aria-label="Buscar" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="7.5" />
-                <path d="m16 16 5 5" />
-              </svg>
-            </button>
-
             <button class="icon-button" type="button" aria-label="Bolsa de compras" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m4 7-1 14h18L20 7ZM8 9V6a4 4 0 0 1 8 0v3" />
@@ -93,56 +114,56 @@
     </div>
 
     <!-- =========================
-         CONTENIDO PRINCIPAL
-    ========================== -->
+      CONTENIDO PRINCIPAL
+      ========================== -->
     <main id="contenido" tabindex="-1">
       <div class="hero-background">
-      <section class="hero container" aria-labelledby="hero-title">
-        <!-- TEXTO -->
-        <div class="hero-copy">
-          <p class="eyebrow">Arte mexicano que cuenta historias.</p>
+        <section class="hero container" aria-labelledby="hero-title">
+          <!-- TEXTO -->
+          <div class="hero-copy">
+            <p class="eyebrow">Arte mexicano que cuenta historias.</p>
 
-          <h1 id="hero-title">
-            <span>Catrinas artesanales</span>
-            <span>con <em>alma de reliquia.</em></span>
-          </h1>
+            <h1 id="hero-title">
+              <span>Catrinas artesanales</span>
+              <span>con <em>alma de reliquia.</em></span>
+            </h1>
 
-          <p class="hero-description">
-            Catrinas artesanales elaboradas en México,
-            creadas por manos expertas y pensadas para
-            coleccionistas que valoran el arte, la tradición
-            y las historias que trascienden fronteras.
-          </p>
+            <p class="hero-description">
+              Catrinas artesanales elaboradas en México,
+              creadas por manos expertas y pensadas para
+              coleccionistas que valoran el arte, la tradición
+              y las historias que trascienden fronteras.
+            </p>
 
-          <div class="hero-actions">
-            <button class="button-primary" type="button" disabled>
-              Explorar colección
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 12h17m-6-6 6 6-6 6" />
-              </svg>
-            </button>
+            <div class="hero-actions">
+              <button class="button-primary" type="button" disabled>
+                Explorar colección
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12h17m-6-6 6 6-6 6" />
+                </svg>
+              </button>
 
-            <button class="button-text" type="button" disabled>
-              Conocer el proceso
-            </button>
+              <button class="button-text" type="button" disabled>
+                Conocer el proceso
+              </button>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Capa independiente: el texto y sus fuentes no determinan el tamaño de la imagen. -->
+        <div class="hero-visual" aria-hidden="true">
+          <img src="./imagenes/catrina.webp" alt="" class="catrina-hero"
+            width="802" height="1774" fetchpriority="high" decoding="async">
+          <div class="catrina-particulas" aria-hidden="true">
+            <span style="--x: 20%; --duracion: 11s; --retraso: -3s; --deriva: 18px;"></span>
+            <span style="--x: 35%; --duracion: 14s; --retraso: -9s; --deriva: -12px;"></span>
+            <span style="--x: 48%; --duracion: 12s; --retraso: -5s; --deriva: 15px;"></span>
+            <span style="--x: 64%; --duracion: 16s; --retraso: -12s; --deriva: -18px;"></span>
+            <span style="--x: 77%; --duracion: 13s; --retraso: -7s; --deriva: 12px;"></span>
+            <span style="--x: 86%; --duracion: 15s; --retraso: -1s; --deriva: -14px;"></span>
           </div>
         </div>
-
-      </section>
-
-    <!-- Capa independiente: el texto y sus fuentes no determinan el tamaño de la imagen. -->
-    <div class="hero-visual" aria-hidden="true">
-      <img src="./imagenes/catrina.webp" alt="" class="catrina-hero"
-           width="802" height="1774" fetchpriority="high" decoding="async">
-            <div class="catrina-particulas" aria-hidden="true">
-              <span style="--x: 20%; --duracion: 11s; --retraso: -3s; --deriva: 18px;"></span>
-              <span style="--x: 35%; --duracion: 14s; --retraso: -9s; --deriva: -12px;"></span>
-              <span style="--x: 48%; --duracion: 12s; --retraso: -5s; --deriva: 15px;"></span>
-              <span style="--x: 64%; --duracion: 16s; --retraso: -12s; --deriva: -18px;"></span>
-              <span style="--x: 77%; --duracion: 13s; --retraso: -7s; --deriva: 12px;"></span>
-              <span style="--x: 86%; --duracion: 15s; --retraso: -1s; --deriva: -14px;"></span>
-            </div>
-    </div>      
 
       </div>
 
@@ -178,34 +199,34 @@
           >
             <div class="arco-pista">
               <img class="arco-foto" src="./imagenes/Post_3.webp"
-                  alt="Catrina artesanal 1" loading="lazy" decoding="async">
+                alt="Catrina artesanal 1" loading="lazy" decoding="async">
 
               <img class="arco-foto" src="./imagenes/Post_4.webp"
-                  alt="Catrina artesanal 2" loading="lazy" decoding="async">
+                alt="Catrina artesanal 2" loading="lazy" decoding="async">
 
               <img class="arco-foto" src="./imagenes/Post_5.webp"
-                  alt="Catrina artesanal 3" loading="lazy" decoding="async">
+                alt="Catrina artesanal 3" loading="lazy" decoding="async">
 
               <img class="arco-foto" src="./imagenes/Post_6.webp"
-                  alt="Catrina artesanal 4" loading="lazy" decoding="async">
+                alt="Catrina artesanal 4" loading="lazy" decoding="async">
 
               <img class="arco-foto" src="./imagenes/Post_10.webp"
-                  alt="Catrina artesanal 5" loading="lazy" decoding="async">
+                alt="Catrina artesanal 5" loading="lazy" decoding="async">
 
               <img class="arco-foto" src="./imagenes/Post_11.webp"
-                  alt="Catrina artesanal 6" loading="lazy" decoding="async">
+                alt="Catrina artesanal 6" loading="lazy" decoding="async">
 
               <img class="arco-foto" src="./imagenes/Post_12.webp"
-                  alt="Catrina artesanal 7" loading="lazy" decoding="async">
+                alt="Catrina artesanal 7" loading="lazy" decoding="async">
 
               <img class="arco-foto" src="./imagenes/Post_13.webp"
-                  alt="Catrina artesanal 8" loading="lazy" decoding="async">
-              
+                alt="Catrina artesanal 8" loading="lazy" decoding="async">
+
               <img class="arco-foto" src="./imagenes/Post_2.webp"
-                  alt="Catrina artesanal 9" loading="lazy" decoding="async">
+                alt="Catrina artesanal 9" loading="lazy" decoding="async">
 
               <img class="arco-foto" src="./imagenes/Post_9.webp"
-                  alt="Catrina artesanal 10" loading="lazy" decoding="async">
+                alt="Catrina artesanal 10" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -254,7 +275,6 @@
             <img
               class="destacada-imagen"
               data-destacada-imagen
-              
               alt="Catrina artesanal destacada"
               loading="lazy"
               decoding="async"
@@ -301,21 +321,21 @@
               <a class="footer-social" aria-label="YouTube"
                 aria-disabled="true" title="YouTube">
                 <svg viewBox="0 0 24 24" aria-hidden="true"
-                    fill="none" stroke="currentColor" stroke-width="1.6">
+                  fill="none" stroke="currentColor" stroke-width="1.6">
                   <rect x="2" y="5" width="20" height="14" rx="4"/>
                   <path d="m10 9 6 3-6 3Z"
-                        fill="currentColor" stroke="none"/>
+                    fill="currentColor" stroke="none"/>
                 </svg>
               </a>
 
               <a class="footer-social" aria-label="Instagram"
                 aria-disabled="true" title="Instagram">
                 <svg viewBox="0 0 24 24" aria-hidden="true"
-                    fill="none" stroke="currentColor" stroke-width="1.6">
+                  fill="none" stroke="currentColor" stroke-width="1.6">
                   <rect x="3" y="3" width="18" height="18" rx="5"/>
                   <circle cx="12" cy="12" r="4"/>
                   <circle cx="17.5" cy="6.5" r="1"
-                          fill="currentColor" stroke="none"/>
+                    fill="currentColor" stroke="none"/>
                 </svg>
               </a>
 
@@ -347,5 +367,5 @@
       </div>
     </footer>
 
-</body>
+  </body>
 </html>
