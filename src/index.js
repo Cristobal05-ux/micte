@@ -11,30 +11,40 @@ export default {
     ) {
       try {
         const { results } = await env.DB
-          .prepare(`
-            SELECT
-              id,
-              sku,
-              name,
-              slug,
-              description,
-              price_cents,
-              currency,
-              stock,
-              material,
-              crafting_time,
-              weight_kg,
-              height_cm,
-              width_cm,
-              depth_cm,
-              is_featured,
-              is_active,
-              created_at
-            FROM products
-            WHERE is_active = 1
-            ORDER BY created_at DESC
-          `)
-          .all();
+            .prepare(`
+                SELECT
+                p.id,
+                p.sku,
+                p.name,
+                p.slug,
+                p.description,
+                p.price_cents,
+                p.currency,
+                p.stock,
+                p.material,
+                p.crafting_time,
+                p.weight_kg,
+                p.height_cm,
+                p.width_cm,
+                p.depth_cm,
+                p.is_featured,
+                p.is_active,
+                p.created_at,
+
+                i.image_url,
+                i.alt_text
+
+                FROM products p
+
+                LEFT JOIN product_images i
+                ON i.product_id = p.id
+                AND i.is_primary = 1
+
+                WHERE p.is_active = 1
+
+                ORDER BY p.created_at DESC
+            `)
+            .all();
 
         return Response.json({
           success: true,
