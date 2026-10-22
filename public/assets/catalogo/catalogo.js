@@ -1,10 +1,11 @@
 /* CATÁLOGO MICTÉ
-   La base de datos se conectará después. Todo el catálogo se obtiene aquí de
-   un JSON local; la vista no guarda precios ni disponibilidad por separado.
-   Las rutas de imágenes se resuelven respecto a catalogo.html. */
+   La configuración visual se obtiene de catalogo.json.
+   Los productos se obtienen desde Cloudflare D1 mediante /api/products.
+*/
 (() => {
   "use strict";
-  const FUENTE_DATOS = "./assets/catalogo/catalogo.json";
+  const FUENTE_CONFIG = "./assets/catalogo/catalogo.json";
+  const FUENTE_PRODUCTOS = "/api/products";
   const IMAGEN_RESPALDO = "./assets/catalogo/recursos/catrina-muestra.webp";
   const PRODUCTOS_POR_PAGINA = 16;
   const $ = selector => document.querySelector(selector);
@@ -338,25 +339,96 @@
     $(".catalogo-vacio").hidden = true;
     paginacion.hidden = true;
     totalPaginas = 0;
+
     $("#resultado").textContent = "Cargando la colección…";
     $("[data-reintentar]").disabled = true;
+
     try {
-      const respuesta = await fetch(FUENTE_DATOS, { cache: "no-cache", headers: { Accept: "application/json" } });
-      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-      const datos = validarDatos(await respuesta.json());
-      const moneda = datos.moneda || "CAD";
-      formatoPrecio = new Intl.NumberFormat("es-MX", { style: "currency", currency: moneda, currencyDisplay: "code" });
+      const [respuestaConfig, respuestaProductos] = await Promise.all([
+        fetch(FUENTE_CONFIG, {
+          cache: "no-cache",
+          headers: { Accept: "application/json" }
+        }),
+
+        fetch(FUENTE_PRODUCTOS, {
+          cache: "no-cache",
+          headers: { Accept: "application/json" }
+        })
+      ]);
+
+      if (!respuestaConfig.ok) {
+        throw new Error(`Error config: HTTP ${respuestaConfig.status}`);
+      }
+
+      if (!respuestaProductos.ok) {
+        throw new Error(`Error productos: HTTP ${respuestaProductos.status}`);
+      }
+
+      const config = await respuestaConfig.json();
+      const respuestaAPI = await respuestaProductos.json();
+
+      if (!respuestaAPI.success || !Array.isArray(respuestaAPI.products)) {
+        throw new Error("Respuesta de productos no válida");
+      }
+
+      const productosD1 = respuestaAPI.products.map(p => ({
+        id: p.id,
+        nombre: p.name,
+        imagen: p.image_url || "",
+        imagenAlt: p.alt_text || p.name,
+        posicionImagen: "center",
+        disponibilidad: p.stock > 0 ? "disponible" : "agotada",
+        precioCentavos: p.price_cents,
+        descripcion: p.description || ""
+      }));
+
+      const datos = validarDatos({
+        ...config,
+        productos: productosD1
+      });
+
+      const moneda =
+        respuestaAPI.products[0]?.currency ||
+        config.moneda ||
+        "CAD";
+
+      formatoPrecio = new Intl.NumberFormat("es-MX", {
+        style: "currency",
+        currency: moneda,
+        currencyDisplay: "code"
+      });
+
       productos = datos.productos;
-      porId = new Map(productos.map(p => [p.id, p]));
-      document.querySelectorAll("[data-moneda]").forEach(el => el.textContent = moneda);
-      destruirBanner(); destruirBanner = iniciarBanner(datos);
+
+      porId = new Map(
+        productos.map(p => [p.id, p])
+      );
+
+      document
+        .querySelectorAll("[data-moneda]")
+        .forEach(el => el.textContent = moneda);
+
+      destruirBanner();
+      destruirBanner = iniciarBanner(config);
+
       reiniciarPagina();
+
     } catch (error) {
-      lista.replaceChildren(); lista.setAttribute("aria-busy", "false");
+      lista.replaceChildren();
+      lista.setAttribute("aria-busy", "false");
+
       $(".catalogo-error").hidden = false;
-      $("#resultado").textContent = "Colección no disponible en este momento";
-      console.error("No se pudo cargar el catálogo:", error);
-    } finally { $("[data-reintentar]").disabled = false; }
+      $("#resultado").textContent =
+        "Colección no disponible en este momento";
+
+      console.error(
+        "No se pudo cargar el catálogo:",
+        error
+      );
+
+    } finally {
+      $("[data-reintentar]").disabled = false;
+    }
   }
   $("[data-reintentar]").addEventListener("click", cargarCatalogo);
   cargarCatalogo();
