@@ -162,8 +162,33 @@ button svg, .volver svg, .buscador svg { width: 22px; height: 22px; fill: none; 
 }
 
 .producto-ver {
+  display: grid;
+  place-items: center;
+
   position: relative;
   z-index: 2;
+
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+
+  padding: 0;
+  margin: 0;
+
+  border: 1px solid #a18c79;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+
+  line-height: 1;
+
+  -webkit-appearance: none;
+  appearance: none;
+
+  transition:
+    background-color 350ms ease,
+    color 350ms ease,
+    border-color 350ms ease;
 }
 
 .producto-ver:disabled {
@@ -176,7 +201,14 @@ button svg, .volver svg, .buscador svg { width: 22px; height: 22px; fill: none; 
   outline-offset: 3px;
 }
 
-.producto-ver svg { width: 20px; height: 20px; }
+.producto-ver svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  pointer-events: none;
+}
 .producto:has(.producto-ver:focus-visible) { outline: 2px solid var(--catalogo-cobre); outline-offset: 5px; }
 .producto-ver:focus-visible { outline: none; }
 .producto-ver:focus-visible { background: var(--catalogo-rojo); color: var(--catalogo-crema); border-color: var(--catalogo-rojo); }
