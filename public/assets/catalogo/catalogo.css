@@ -47,6 +47,37 @@ button svg, .volver svg, .buscador svg { width: 22px; height: 22px; fill: none; 
 .destino { justify-self: end; margin: 0; font-size: 10px; letter-spacing: .06em; }
 .destino span[aria-hidden] { margin: 0 8px; }
 
+.catalogo-tools {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-self: end;
+}
+
+.catalogo-bolsa {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--catalogo-linea);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--catalogo-rojo);
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .catalogo-bolsa:hover {
+    background: var(--catalogo-rojo);
+    color: var(--catalogo-crema);
+    border-color: var(--catalogo-rojo);
+  }
+}
+
 /* Encabezado de tres imágenes, de borde a borde */
 .banner { position: relative; width: 100%; height: var(--banner-alto); background: var(--catalogo-rojo); color: #f5eddb; overflow: hidden; }
 .banner-pista, .banner-diapositiva, .banner-estatico, .banner-respaldo { position: absolute; inset: 0; }
@@ -109,8 +140,42 @@ button svg, .volver svg, .buscador svg { width: 22px; height: 22px; fill: none; 
 .producto.is-agotada .producto-disponibilidad { color: #8a6953; }
 .producto-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
 .producto-precio { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .01em; }
-.producto-ver { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border: 1px solid #a18c79; background: transparent; border-radius: 50%; transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease; }
-.producto-ver::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 12px; }
+
+/* El nombre abre los detalles de la pieza.
+   El botón + queda por encima para agregar a la bolsa. */
+
+.producto-detalle {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.producto-detalle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+}
+
+.producto-ver {
+  position: relative;
+  z-index: 2;
+}
+
+.producto-ver:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.producto-detalle:focus-visible {
+  outline: 2px solid var(--catalogo-cobre);
+  outline-offset: 3px;
+}
+
 .producto-ver svg { width: 20px; height: 20px; }
 .producto:has(.producto-ver:focus-visible) { outline: 2px solid var(--catalogo-cobre); outline-offset: 5px; }
 .producto-ver:focus-visible { outline: none; }
@@ -118,7 +183,11 @@ button svg, .volver svg, .buscador svg { width: 22px; height: 22px; fill: none; 
 @media (hover: hover) and (pointer: fine) {
   .producto:hover { transform: translateY(-7px); background: #fffaf3; border-color: #d6cbbb; box-shadow: 0 16px 36px #30251f16; }
   .producto:hover .producto-imagen { transform: scale(1.035); }
-  .producto:hover .producto-ver { background: var(--catalogo-rojo); color: var(--catalogo-crema); border-color: var(--catalogo-rojo); }
+  .producto:hover .producto-ver:not(:disabled) {
+    background: var(--catalogo-rojo);
+    color: var(--catalogo-crema);
+    border-color: var(--catalogo-rojo);
+  }
 }
 .catalogo-vacio, .catalogo-error { text-align: center; padding: 72px 16px; border-block: 1px solid var(--catalogo-linea); }
 .catalogo-vacio h2, .catalogo-error h2 { margin: 0 0 20px; color: var(--catalogo-rojo); font: 400 48px/1.15 var(--catalogo-display); }
@@ -187,6 +256,15 @@ body.dialogo-abierto { overflow: hidden; }
   .detalle-grid { grid-template-columns: 1fr; }
   .detalle-foto img { height: 40svh; }
   .detalle-info { padding: 28px; }
+
+  .catalogo-tools {
+    gap: 8px;
+  }
+
+  .catalogo-tools .destino {
+    display: none;
+  }
+
 }
 @media (max-width: 420px) {
   .coleccion-intro { display: none; }

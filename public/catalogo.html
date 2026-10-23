@@ -8,8 +8,11 @@
   <title>La colección — Micté</title>
   <!-- Página independiente: no carga los estilos ni las animaciones del inicio. -->
   <link rel="stylesheet" href="./assets/catalogo/catalogo.css?v=20261021-6">
-  <script src="./assets/catalogo/catalogo.js?v=20261021-6" defer></script>
+  <link rel="stylesheet" href="./assets/bolsa/bolsa.css?v=1">
 
+  <script src="./assets/bolsa/bolsa-core.js?v=1" defer></script>
+  <script src="./assets/bolsa/bolsa.js?v=1" defer></script>
+  <script src="./assets/catalogo/catalogo.js?v=20261021-6" defer></script>
   <link
     rel="stylesheet"
     href="./assets/carga-micte/carga-micte.css?v=1"
@@ -31,7 +34,24 @@
     <a class="marca-nav" href="./index.html" aria-label="Micté, inicio">
       <img src="./imagenes/mictepng2.webp" alt="Micté">
     </a>
-    <p class="destino">Envíos a Canadá <span aria-hidden="true">·</span> <span data-moneda>CAD</span></p>
+    <div class="catalogo-tools">
+      <p class="destino">
+        Envíos a Canadá
+        <span aria-hidden="true">·</span>
+        <span data-moneda>CAD</span>
+      </p>
+
+      <button
+        class="catalogo-bolsa"
+        type="button"
+        data-bolsa-abrir
+        aria-label="Bolsa de compras"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m4 7-1 14h18L20 7ZM8 9V6a4 4 0 0 1 8 0v3"/>
+        </svg>
+      </button>
+    </div>
   </header>
 
   <section class="banner" aria-label="Presentación de Micté" aria-roledescription="carrusel">
@@ -132,7 +152,12 @@
         <span class="producto-numero" aria-hidden="true"></span>
       </div>
       <div class="producto-info">
-        <h2 class="producto-nombre"></h2>
+        <h2 class="producto-nombre">
+          <button
+            class="producto-detalle"
+            type="button"
+          ></button>
+        </h2>
         <p class="producto-disponibilidad"><span aria-hidden="true"></span><span data-disponibilidad></span></p>
         <div class="producto-pie">
           <p class="producto-precio"></p>

@@ -112,14 +112,35 @@
       const tarjeta = nodo.querySelector(".producto");
       tarjeta.style.setProperty("--entrada-espera", `${(indice % 4) * 65}ms`);
       tarjeta.classList.toggle("is-agotada", producto.disponibilidad === "agotada");
-      nodo.querySelector(".producto-nombre").textContent = producto.nombre;
-      nodo.querySelector("[data-disponibilidad]").textContent = estado(producto);
-      nodo.querySelector(".producto-precio").textContent = precio(producto);
+      const detalle = nodo.querySelector(".producto-detalle");
+
+      detalle.textContent = producto.nombre;
+      detalle.dataset.productoId = producto.id;
+      detalle.setAttribute(
+        "aria-label",
+        `Ver detalles de ${producto.nombre}`
+      );
+
+      nodo.querySelector("[data-disponibilidad]").textContent =
+        estado(producto);
+
+      nodo.querySelector(".producto-precio").textContent =
+        precio(producto);
+
       // La numeración no cambia al ordenar: pertenece a la selección original.
-      nodo.querySelector(".producto-numero").textContent = String(productos.indexOf(producto) + 1).padStart(2, "0");
+      nodo.querySelector(".producto-numero").textContent =
+        String(productos.indexOf(producto) + 1).padStart(2, "0");
+
       const boton = nodo.querySelector(".producto-ver");
-      boton.dataset.productoId = producto.id;
-      boton.setAttribute("aria-label", `Ver ${producto.nombre}, ${estado(producto).toLowerCase()}, ${precio(producto)}`);
+
+      boton.dataset.bolsaAgregar = producto.id;
+      boton.disabled =
+        !window.MicteBolsa.canAdd(producto.id);
+
+      boton.setAttribute(
+        "aria-label",
+        `Agregar ${producto.nombre} a la bolsa`
+      );
       cargarFoto(nodo.querySelector("img"), producto, nodo.querySelector(".producto-foto"), nodo.querySelector(".foto-respaldo"));
       fragmento.append(nodo);
     }
@@ -168,8 +189,28 @@
   }
 
   lista.addEventListener("click", event => {
-    const boton = event.target.closest("[data-producto-id]");
-    if (boton && porId.has(boton.dataset.productoId)) abrirDetalle(porId.get(boton.dataset.productoId), boton);
+    const agregar = event.target.closest("[data-bolsa-agregar]");
+
+    if (agregar) {
+      window.MicteBolsa.add(
+        agregar.dataset.bolsaAgregar
+      );
+      return;
+    }
+
+    const boton = event.target.closest(
+      "[data-producto-id]"
+    );
+
+    if (
+      boton &&
+      porId.has(boton.dataset.productoId)
+    ) {
+      abrirDetalle(
+        porId.get(boton.dataset.productoId),
+        boton
+      );
+    }
   });
   let cerrandoDetalle = false;
 
@@ -373,6 +414,7 @@
 
       const productosD1 = respuestaAPI.products.map(p => ({
         id: p.id,
+        stock: p.stock,
         nombre: p.name,
         imagen: p.image_url || "",
         imagenAlt: p.alt_text || p.name,
@@ -431,5 +473,84 @@
     }
   }
   $("[data-reintentar]").addEventListener("click", cargarCatalogo);
+
+  document.addEventListener("micte:bolsa", () => {
+    for (
+      const boton of
+      lista.querySelectorAll("[data-bolsa-agregar]")
+    ) {
+      boton.disabled =
+        !window.MicteBolsa.canAdd(
+          boton.dataset.bolsaAgregar
+        );
+    }
+  });
+
+  document.addEventListener("micte:productos", event => {
+    if (!Array.isArray(event.detail)) return;
+
+    const actualizados = new Map(
+      event.detail.map(p => [p.id, p])
+    );
+
+    for (const producto of productos) {
+      const actual = actualizados.get(producto.id);
+
+      if (!actual) {
+        producto.stock = 0;
+        producto.disponibilidad = "agotada";
+        continue;
+      }
+
+      producto.stock = actual.stock;
+      producto.disponibilidad =
+        actual.stock > 0 ? "disponible" : "agotada";
+
+      producto.precioCentavos = actual.price_cents;
+      producto.nombre = actual.name;
+      producto.imagen = actual.image_url || "";
+      producto.descripcion = actual.description || "";
+    }
+
+    for (const tarjeta of lista.querySelectorAll(".producto")) {
+      const detalle = tarjeta.querySelector("[data-producto-id]");
+
+      if (!detalle) continue;
+
+      const producto = porId.get(detalle.dataset.productoId);
+
+      if (!producto) continue;
+
+      tarjeta.querySelector(".producto-precio").textContent =
+        precio(producto);
+
+      tarjeta.querySelector("[data-disponibilidad]").textContent =
+        estado(producto);
+
+      tarjeta.classList.toggle(
+        "is-agotada",
+        producto.stock <= 0
+      );
+
+      detalle.textContent = producto.nombre;
+      detalle.setAttribute(
+        "aria-label",
+        `Ver detalles de ${producto.nombre}`
+      );
+
+      const agregar = tarjeta.querySelector("[data-bolsa-agregar]");
+
+      if (agregar) {
+        agregar.disabled =
+          !window.MicteBolsa.canAdd(producto.id);
+
+        agregar.setAttribute(
+          "aria-label",
+          `Agregar ${producto.nombre} a la bolsa`
+        );
+      }
+    }
+  });
+
   cargarCatalogo();
 })();

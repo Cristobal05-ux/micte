@@ -1,0 +1,57 @@
+/* Bolsa compartida: estilos limitados a mb-* para conservar tus otras secciones. */
+.mb-trigger { position: relative; overflow: visible; }
+.mb-badge { position: absolute; top: -5px; right: -7px; min-width: 19px; height: 19px; padding: 0 4px; display: grid; place-items: center; border-radius: 20px; background: #925333; color: #fff9ed; font: 600 10px/1 "Montserrat", sans-serif; box-shadow: 0 0 0 2px #f5eddb; pointer-events: none; }
+.mb-badge[hidden], .mb-drawer [hidden] { display: none !important; }
+.mb-drawer, .mb-drawer * { box-sizing: border-box; }
+.mb-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; border: 0; border-left: 1px solid #d8c4ad; width: min(100%, 490px); max-width: 100vw; height: 100dvh; max-height: 100dvh; background: #f5eddb; color: #30251f; box-shadow: -20px 0 80px #16090735; overflow: hidden; font: 400 13px/1.6 "Montserrat", sans-serif; }
+.mb-drawer[open] { animation: mb-enter 460ms cubic-bezier(.16,1,.3,1) both; }
+.mb-drawer::backdrop { background: #1c100eb3; animation: mb-shade 300ms ease both; }
+.mb-shell { display: flex; flex-direction: column; height: 100%; }
+.mb-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 26px 28px 20px; background: linear-gradient(130deg, #4d1411, #381410); color: #f5eddb; flex-shrink: 0; }
+.mb-drawer .mb-eyebrow { margin: 0 0 4px; font-size: 9px; letter-spacing: .18em; color: #d8c4ad; }
+.mb-drawer h2 { font: 400 60px/1.1 "Imperial Script", cursive; margin: 0; color: inherit; }
+.mb-drawer button { font-family: "Montserrat", sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mb-drawer button:focus-visible, .mb-trigger:focus-visible { outline: 2px solid #b97d53; outline-offset: 3px; }
+.mb-drawer button:disabled { opacity: .4; cursor: not-allowed; }
+.mb-drawer .mb-icon { display: grid; place-items: center; border: 1px solid #f5eddb44; border-radius: 50%; width: 44px; height: 44px; color: #f5eddb; background: transparent; font-size: 27px; line-height: 1; }
+.mb-status { margin: 0; padding: 12px 28px; border-bottom: 1px solid #d8c4ad80; font-size: 11px; color: #67513f; flex-shrink: 0; }
+.mb-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 70px; flex: 1; padding: 0 28px; }
+.mb-items { list-style: none; margin: 0; padding: 0; }
+.mb-item { display: grid; grid-template-columns: 94px minmax(0, 1fr); gap: 18px; padding: 23px 0; border-bottom: 1px solid #d8c4ad; }
+.mb-photo { position: relative; display: grid; place-items: center; width: 100%; height: 128px; background: #e6dac5; border-radius: 40px 40px 8px 8px; overflow: hidden; font: 35px "Imperial Script", cursive; color: #4d1411; }
+.mb-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.mb-drawer h3 { margin: 0 0 3px; font: 400 33px/1.15 "Imperial Script", cursive; color: #4d1411; overflow-wrap: anywhere; }
+.mb-unit { margin: 0 0 10px; font-size: 11px; }
+.mb-quantity { display: inline-flex; align-items: center; border: 1px solid #b5a18a; border-radius: 40px; overflow: hidden; }
+.mb-quantity span { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+.mb-drawer .mb-control { background: transparent; border: 0; color: #4d1411; min-width: 38px; min-height: 38px; font-size: 16px; }
+.mb-stock, .mb-unavailable { margin: 6px 0; font-size: 10px; color: #67513f; }
+.mb-unavailable { color: #7c3025; }
+.mb-item-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+.mb-item-bottom strong { font-weight: 600; font-size: 12px; }
+.mb-drawer [data-action="remove"] { min-height: 36px; font-size: 10px; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.mb-foot { flex-shrink: 0; padding: 18px 28px max(20px, env(safe-area-inset-bottom)); background: #ede2ce; border-top: 1px solid #d8c4ad; }
+.mb-foot dl { margin: 0; }
+.mb-foot dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
+.mb-foot dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mb-total { border-top: 1px solid #cdbca3; padding-top: 12px; margin-top: 12px; font-weight: 600; color: #4d1411; }
+.mb-total small { font-size: 9px; font-weight: 400; }
+.mb-note { margin: 10px 0 14px; font-size: 10px; line-height: 1.65; color: #67513f; }
+.mb-drawer .mb-continue, .mb-drawer .mb-retry { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 1px solid #4d1411; border-radius: 6px; padding: 13px 18px; min-height: 44px; background: #4d1411; color: #f5eddb; font-size: 11px; transition: background-color 250ms ease; }
+.mb-drawer .mb-retry { justify-content: center; margin-bottom: 8px; background: transparent; color: #4d1411; }
+.mb-empty { padding: 45px 0; text-align: center; }
+.mb-empty p { font: 400 38px/1.2 "Imperial Script", cursive; color: #4d1411; margin: 0 0 15px; }
+.mb-empty span { font-size: 11px; }
+.mb-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) { .mb-drawer .mb-continue:hover { background: #925333; } .mb-drawer .mb-icon:hover { background: #ffffff15; } }
+@media (max-width: 420px) {
+  .mb-head { padding: 18px; } .mb-head h2 { font-size: 50px; }
+  .mb-scroll { padding-inline: 18px; } .mb-status { padding: 9px 18px; }
+  .mb-foot { padding: 14px 18px max(16px, env(safe-area-inset-bottom)); }
+  .mb-item { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; }
+  .mb-photo { height: 108px; }
+}
+@media (max-height: 560px) { .mb-head { padding-block: 10px; } .mb-head h2 { font-size: 38px; } .mb-note { margin-block: 5px; } .mb-foot { padding-block: 10px; } }
+@keyframes mb-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes mb-shade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mb-drawer[open], .mb-drawer::backdrop { animation: none; } .mb-drawer button { transition: none; } }
