@@ -185,6 +185,7 @@ async function createProduct(request, env) {
   const productId = crypto.randomUUID();
   const imageId = crypto.randomUUID();
   const slug = await createUniqueSlug(env.DB, data.name);
+  const sku = await createNextSku(env.DB);
 
   let uploadedImage = null;
 
@@ -195,30 +196,44 @@ async function createProduct(request, env) {
       productId
     );
 
-    await env.DB.batch([
-      env.DB.prepare(`
+    const statements = [];
+
+    if (data.isFeatured === 1) {
+    statements.push(
+        env.DB.prepare(`
+        UPDATE products
+        SET
+            is_featured = 0,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE is_featured = 1
+        `)
+    );
+    }
+
+    statements.push(
+    env.DB.prepare(`
         INSERT INTO products (
-          id,
-          sku,
-          name,
-          slug,
-          description,
-          price_cents,
-          currency,
-          stock,
-          material,
-          crafting_time,
-          weight_kg,
-          height_cm,
-          width_cm,
-          depth_cm,
-          is_featured,
-          is_active
+        id,
+        sku,
+        name,
+        slug,
+        description,
+        price_cents,
+        currency,
+        stock,
+        material,
+        crafting_time,
+        weight_kg,
+        height_cm,
+        width_cm,
+        depth_cm,
+        is_featured,
+        is_active
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).bind(
+     `).bind(
         productId,
-        data.sku,
+        sku,
         data.name,
         slug,
         data.description,
@@ -233,25 +248,29 @@ async function createProduct(request, env) {
         data.depthCm,
         data.isFeatured,
         data.isActive
-      ),
+    )
+    );
 
-      env.DB.prepare(`
+    statements.push(
+    env.DB.prepare(`
         INSERT INTO product_images (
-          id,
-          product_id,
-          image_url,
-          alt_text,
-          is_primary,
-          display_order
+        id,
+        product_id,
+        image_url,
+        alt_text,
+        is_primary,
+        display_order
         )
         VALUES (?, ?, ?, ?, 1, 0)
-      `).bind(
+    `).bind(
         imageId,
         productId,
         uploadedImage.url,
         data.name
-      )
-    ]);
+    )
+    );
+
+    await env.DB.batch(statements);
 
     const product = await getProductById(
       env.DB,
@@ -326,28 +345,41 @@ async function updateProduct(request, env, productId) {
   }
 
   try {
-    const statements = [
-      env.DB.prepare(`
+    const statements = [];
+
+    if (data.isFeatured === 1) {
+      statements.push(
+        env.DB.prepare(`
         UPDATE products
         SET
-          sku = ?,
-          name = ?,
-          description = ?,
-          price_cents = ?,
-          currency = ?,
-          stock = ?,
-          material = ?,
-          crafting_time = ?,
-          weight_kg = ?,
-          height_cm = ?,
-          width_cm = ?,
-          depth_cm = ?,
-          is_featured = ?,
-          is_active = ?,
-          updated_at = CURRENT_TIMESTAMP
+            is_featured = 0,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE is_featured = 1
+            AND id != ?
+        `).bind(productId)
+     );
+    }
+
+    statements.push(
+     env.DB.prepare(`
+        UPDATE products
+        SET
+        name = ?,
+        description = ?,
+        price_cents = ?,
+        currency = ?,
+        stock = ?,
+        material = ?,
+        crafting_time = ?,
+        weight_kg = ?,
+        height_cm = ?,
+        width_cm = ?,
+        depth_cm = ?,
+        is_featured = ?,
+        is_active = ?,
+        updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
-      `).bind(
-        data.sku,
+     `).bind(
         data.name,
         data.description,
         data.priceCents,
@@ -362,8 +394,8 @@ async function updateProduct(request, env, productId) {
         data.isFeatured,
         data.isActive,
         productId
-      )
-    ];
+     )
+    );
 
     if (uploadedImage) {
       statements.push(
@@ -524,18 +556,11 @@ function parseProductForm(form) {
       255
     ),
 
-    sku: requiredText(
-      form,
-      "sku",
-      "SKU",
-      100
-    ).toUpperCase(),
-
     description: requiredText(
       form,
       "description",
       "Descripción",
-      5000
+      300
     ),
 
     priceCents: requiredInteger(
@@ -545,12 +570,7 @@ function parseProductForm(form) {
       0
     ),
 
-    stock: requiredInteger(
-      form,
-      "stock",
-      "Stock",
-      0
-    ),
+    stock: requiredAvailability(form),
 
     material: requiredText(
       form,
@@ -666,6 +686,54 @@ function requiredInteger(
     !Number.isInteger(value) ||
     value < min
   ) {
+    throw new HttpError(
+      400,
+      `${label} no es válido.`
+    );
+  }
+
+  return value;
+}
+
+function requiredInteger(form, field, label, min) {
+  const raw = String(form.get(field) ?? "").trim();
+  const value = Number(raw);
+
+  if (
+    raw === "" ||
+    !Number.isInteger(value) ||
+    value < min
+  ) {
+    throw new HttpError(
+      400,
+      `${label} no es válido.`
+    );
+  }
+
+  return value;
+}
+
+function requiredAvailability(form) {
+  const value = String(form.get("stock") ?? "").trim();
+
+  if (value !== "0" && value !== "1") {
+    throw new HttpError(
+      400,
+      "La disponibilidad no es válida."
+    );
+  }
+
+  return Number(value);
+}
+
+function optionalNumber(form, field, label) {
+  const raw = String(form.get(field) ?? "").trim();
+
+  if (raw === "") return null;
+
+  const value = Number(raw);
+
+  if (!Number.isFinite(value) || value < 0) {
     throw new HttpError(
       400,
       `${label} no es válido.`
@@ -853,6 +921,20 @@ function getR2KeyFromUrl(imageUrl) {
 /* =========================================================
    SLUG AUTOMÁTICO
    ========================================================= */
+
+async function createNextSku(db) {
+  const result = await db.prepare(`
+    INSERT INTO app_counters (name, value)
+    VALUES ('product_sku', 1)
+
+    ON CONFLICT(name)
+    DO UPDATE SET value = value + 1
+
+    RETURNING value
+  `).first();
+
+  return `CAT-${String(result.value).padStart(3, "0")}`;
+}
 
 async function createUniqueSlug(
   db,

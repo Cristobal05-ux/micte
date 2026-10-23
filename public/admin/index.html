@@ -157,18 +157,25 @@
         <input type="text" id="product-name" name="name" required maxlength="150">
       </div>
 
-      <!-- SKU -->
-      <div class="admin-field">
-        <label for="product-sku">SKU</label>
-        <input type="text" id="product-sku" name="sku" required maxlength="100">
-      </div>
-
       <!-- DESCRIPCIÓN -->
       <div class="admin-field">
-        <label for="product-description">Descripción</label>
-        <textarea id="product-description" name="description" rows="5" required></textarea>
-      </div>
+        <label for="product-description">
+          Descripción
+        </label>
 
+        <textarea
+          id="product-description"
+          name="description"
+          rows="5"
+          maxlength="300"
+          required
+        ></textarea>
+
+        <div class="admin-description-counter">
+          <span>Máximo 300 caracteres</span>
+          <span id="description-counter">0 / 300</span>
+        </div>
+      </div>
       <div class="admin-fields-grid">
         <!-- PRECIO -->
         <div class="admin-field">
@@ -179,10 +186,20 @@
           </div>
         </div>
 
-        <!-- STOCK -->
+        <!-- DISPONIBILIDAD -->
         <div class="admin-field">
-          <label for="product-stock">Stock</label>
-          <input type="number" id="product-stock" name="stock" min="0" step="1" required>
+          <label for="product-availability">
+            Disponibilidad
+          </label>
+
+          <select
+            id="product-availability"
+            name="availability"
+            required
+          >
+            <option value="1">Disponible</option>
+            <option value="0">Agotada</option>
+          </select>
         </div>
       </div>
 

@@ -1000,3 +1000,12 @@ a:focus-visible {
   }
 
 }
+
+.admin-description-counter {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--admin-muted);
+  font-size: 9px;
+}

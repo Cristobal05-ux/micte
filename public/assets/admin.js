@@ -30,6 +30,8 @@
     empty: $("#admin-empty"),
     error: $("#admin-error"),
     search: $("#buscar-producto"),
+    description: $("#product-description"),
+    descriptionCounter: $("#description-counter"),
 
     total: $("#total-productos"),
     available: $("#total-disponibles"),
@@ -51,6 +53,16 @@
     cancelDelete: $("#btn-cancelar-eliminar"),
     confirmDelete: $("#btn-confirmar-eliminar")
   };
+
+  function updateDescriptionCounter() {
+    const length = elements.description.value.length;
+    elements.descriptionCounter.textContent = `${length} / 300`;
+  }
+
+  elements.description.addEventListener(
+    "input",
+    updateDescriptionCounter
+  );
 
   /* =========================================================
      ESTADO
@@ -144,21 +156,10 @@
   }
 
   async function fetchProducts(signal) {
-    try {
-      return await request(API.ADMIN_PRODUCTS, {
-        method: "GET",
-        signal
-      });
-    } catch (error) {
-      if (error.name === "AbortError") throw error;
-
-      // Mientras todavía no exista la API administrativa,
-      // usamos temporalmente el endpoint público.
-      return request(API.PUBLIC_PRODUCTS, {
-        method: "GET",
-        signal
-      });
-    }
+    return request(API.ADMIN_PRODUCTS, {
+      method: "GET",
+      signal
+    });
   }
 
   /* =========================================================
@@ -345,7 +346,7 @@
 
   function openNewProduct() {
     resetForm();
-
+    updateDescriptionCounter();
     elements.productDialogTitle.textContent = "Nueva Catrina";
     elements.saveProduct.textContent = "Guardar Catrina";
 
@@ -364,14 +365,14 @@
 
     $("#product-id").value = product.id;
     $("#product-name").value = product.name || "";
-    $("#product-sku").value = product.sku || "";
     $("#product-description").value = product.description || "";
+    updateDescriptionCounter();
 
     $("#product-price").value =
       ((Number(product.price_cents) || 0) / 100).toFixed(2);
 
-    $("#product-stock").value =
-      Number(product.stock) || 0;
+    $("#product-availability").value =
+      Number(product.stock) > 0 ? "1" : "0";
 
     $("#product-material").value =
       product.material || "";
@@ -483,6 +484,15 @@
     if (validatedImage) {
       formData.append("image", validatedImage);
     }
+
+    formData.set(
+      "stock",
+      $("#product-availability").value === "1"
+        ? "1"
+        : "0"
+    );
+
+    formData.delete("availability");
 
     return formData;
   }
