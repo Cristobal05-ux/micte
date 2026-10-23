@@ -146,7 +146,6 @@
             quantity,
             el("p", "mb-stock", "Disponible")
           );
-          content.append(quantity, el("p", "mb-stock", line.quantity >= p.stock ? "Máximo disponible en tu bolsa" : `${p.stock} disponibles`));
         }
         const bottom = el("div", "mb-item-bottom");
         bottom.append(el("strong", "", verified ? money.format(line.subtotal / 100) : "—"));
@@ -234,8 +233,6 @@
           quantity: 1
         });
       }
-      if (existing) existing.quantity++;
-      else items.push({ id: p.id, quantity: 1 });
       save();
       say(`${p.name} se agregó a tu bolsa.`);
       open(sourceButton, false);
