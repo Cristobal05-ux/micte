@@ -398,8 +398,9 @@
 
   .slogan-line--secondary {
     margin-top: 18px;
-    font-size: clamp(14px, 4.1vw, 18px);
-    line-height: 1.55;
+    font-size: 13px;
+    line-height: 1.6;
+    letter-spacing: 0.01em;
   }
 
   /* Mantiene las dos frases del título como líneas claras en móvil. */

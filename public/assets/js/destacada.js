@@ -1,65 +1,120 @@
 (() => {
+  "use strict";
+
   const seccion = document.querySelector("#catrina-destacada");
   if (!seccion) return;
 
-  const pieza = {
-    nombre: "Nombre de la catrina",
-    descripcion: "Escribe aquí la historia y los detalles de esta pieza.",
-    origen: "Capula, Michoacán",
-    altura: "Por definir",
-    imagen: "./imagenes/Post_8_destacada.webp",
-    imagenAlt: "Catrina artesanal destacada"
-  };
+  const nombre = seccion.querySelector("[data-destacada-nombre]");
+  const descripcion = seccion.querySelector("[data-destacada-descripcion]");
+  const origen = seccion.querySelector("[data-destacada-origen]");
+  const altura = seccion.querySelector("[data-destacada-altura]");
+  const imagen = seccion.querySelector("[data-destacada-imagen]");
 
-  function mostrarPieza(datos) {
-    const campos = {
-      nombre: "[data-destacada-nombre]",
-      descripcion: "[data-destacada-descripcion]",
-      origen: "[data-destacada-origen]",
-      altura: "[data-destacada-altura]"
-    };
-
-    for (const [campo, selector] of Object.entries(campos)) {
-      const elemento = seccion.querySelector(selector);
-
-      if (elemento) {
-        elemento.textContent = datos[campo] ?? "";
-      }
+  function mostrarPieza(producto) {
+    if (nombre) {
+      nombre.textContent = producto.name || "";
     }
 
-    const imagen = seccion.querySelector("[data-destacada-imagen]");
-    imagen.src = datos.imagen;
-    imagen.alt = datos.imagenAlt || datos.nombre;
+    if (descripcion) {
+      descripcion.textContent =
+        producto.description || "Pieza artesanal de Capula, Michoacán.";
+    }
+
+    if (origen) {
+      origen.textContent = "Capula, Michoacán";
+    }
+
+    if (altura) {
+      altura.textContent =
+        producto.height_cm != null
+          ? `${producto.height_cm} cm`
+          : "Por definir";
+    }
+
+    if (imagen) {
+      if (producto.image_url) {
+        imagen.src = producto.image_url;
+        imagen.alt =
+          producto.alt_text ||
+          producto.name ||
+          "Catrina artesanal destacada";
+      } else {
+        imagen.removeAttribute("src");
+        imagen.alt = "";
+      }
+    }
   }
 
-  mostrarPieza(pieza);
-})();
-
-// Esperar a que el HTML esté listo
-document.addEventListener('DOMContentLoaded', () => {
-  const seccionDestacada = document.querySelector('.destacada-section');
-
-  if (seccionDestacada) {
-    // Configuramos el observador
-    const observador = new IntersectionObserver((entradas, observador) => {
-      entradas.forEach(entrada => {
-        // Si la sección entra en la pantalla
-        if (entrada.isIntersecting) {
-          // Disparamos la animación
-          entrada.target.classList.add('is-visible');
-          
-          // Dejamos de observar para que la animación solo ocurra la primera vez (mejor rendimiento)
-          observador.unobserve(entrada.target);
+  async function cargarDestacada() {
+    try {
+      const respuesta = await fetch("/api/products", {
+        cache: "no-store",
+        headers: {
+          Accept: "application/json"
         }
       });
-    }, {
-      root: null,
-      // Se activa cuando la sección está a un 15% de aparecer desde el fondo
-      rootMargin: '0px 0px -15% 0px', 
-      threshold: 0.1
-    });
 
-    // Iniciar la vigilancia
-    observador.observe(seccionDestacada);
+      if (!respuesta.ok) {
+        throw new Error(`HTTP ${respuesta.status}`);
+      }
+
+      const datos = await respuesta.json();
+
+      if (
+        datos?.success !== true ||
+        !Array.isArray(datos.products)
+      ) {
+        throw new Error("Respuesta de productos no válida");
+      }
+
+      const destacada = datos.products.find(
+        producto =>
+          Number(producto.is_featured) === 1 &&
+          Number(producto.is_active) === 1
+      );
+
+      if (!destacada) {
+        seccion.hidden = true;
+        return;
+      }
+
+      seccion.hidden = false;
+      mostrarPieza(destacada);
+    } catch (error) {
+      console.error(
+        "No se pudo cargar la Catrina destacada:",
+        error
+      );
+
+      seccion.hidden = true;
+    }
   }
-});
+
+  function prepararAnimacion() {
+    if (!("IntersectionObserver" in window)) {
+      seccion.classList.add("is-visible");
+      return;
+    }
+
+    const observador = new IntersectionObserver(
+      entradas => {
+        for (const entrada of entradas) {
+          if (!entrada.isIntersecting) continue;
+
+          entrada.target.classList.add("is-visible");
+          observador.unobserve(entrada.target);
+        }
+      },
+      {
+        root: null,
+        rootMargin: "0px 0px -15% 0px",
+        threshold: 0.1
+      }
+    );
+
+    observador.observe(seccion);
+  }
+
+  prepararAnimacion();
+  cargarDestacada();
+})();
