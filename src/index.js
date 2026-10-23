@@ -1,72 +1,965 @@
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
+
+const IMAGE_TYPES = new Map([
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"]
+]);
+
+const PRODUCT_SELECT = `
+  SELECT
+    p.id,
+    p.sku,
+    p.name,
+    p.slug,
+    p.description,
+    p.price_cents,
+    p.currency,
+    p.stock,
+    p.material,
+    p.crafting_time,
+    p.weight_kg,
+    p.height_cm,
+    p.width_cm,
+    p.depth_cm,
+    p.is_featured,
+    p.is_active,
+    p.created_at,
+    p.updated_at,
+    i.image_url,
+    i.alt_text
+  FROM products p
+  LEFT JOIN product_images i
+    ON i.product_id = p.id
+    AND i.is_primary = 1
+`;
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const { pathname } = url;
 
-    // =========================
-    // API - PRODUCTOS
-    // =========================
-    if (
-      url.pathname === "/api/products" &&
-      request.method === "GET"
-    ) {
-      try {
-        const { results } = await env.DB
-            .prepare(`
-                SELECT
-                p.id,
-                p.sku,
-                p.name,
-                p.slug,
-                p.description,
-                p.price_cents,
-                p.currency,
-                p.stock,
-                p.material,
-                p.crafting_time,
-                p.weight_kg,
-                p.height_cm,
-                p.width_cm,
-                p.depth_cm,
-                p.is_featured,
-                p.is_active,
-                p.created_at,
+    try {
+      /* =====================================================
+         IMÁGENES R2
+         ===================================================== */
 
-                i.image_url,
-                i.alt_text
+      if (
+        pathname.startsWith("/media/") &&
+        request.method === "GET"
+      ) {
+        return serveImage(pathname, env);
+      }
 
-                FROM products p
+      /* =====================================================
+         API PÚBLICA
+         ===================================================== */
 
-                LEFT JOIN product_images i
-                ON i.product_id = p.id
-                AND i.is_primary = 1
+      if (
+        pathname === "/api/products" &&
+        request.method === "GET"
+      ) {
+        return getPublicProducts(env);
+      }
 
-                WHERE p.is_active = 1
+      /* =====================================================
+         API ADMIN - LISTAR / CREAR
+         ===================================================== */
 
-                ORDER BY p.created_at DESC
-            `)
-            .all();
+      if (pathname === "/admin/api/products") {
+        if (request.method === "GET") {
+          return getAdminProducts(env);
+        }
 
-        return Response.json({
-          success: true,
-          products: results
-        });
+        if (request.method === "POST") {
+          return createProduct(request, env);
+        }
 
-      } catch (error) {
-        console.error(error);
-
-        return Response.json(
+        return json(
           {
             success: false,
-            error: "No se pudieron obtener los productos."
+            error: "Método no permitido."
           },
-          {
-            status: 500
-          }
+          405
         );
+      }
+
+      /* =====================================================
+         API ADMIN - EDITAR / ELIMINAR
+         ===================================================== */
+
+      const productMatch = pathname.match(
+        /^\/admin\/api\/products\/([^/]+)$/
+      );
+
+      if (productMatch) {
+        const productId = decodeURIComponent(productMatch[1]);
+
+        if (request.method === "PUT") {
+          return updateProduct(request, env, productId);
+        }
+
+        if (request.method === "DELETE") {
+          return deleteProduct(env, productId);
+        }
+
+        return json(
+          {
+            success: false,
+            error: "Método no permitido."
+          },
+          405
+        );
+      }
+
+      /* =====================================================
+         ARCHIVOS ESTÁTICOS
+         ===================================================== */
+
+      return env.ASSETS.fetch(request);
+    } catch (error) {
+      return handleError(error);
+    }
+  }
+};
+
+/* =========================================================
+   PRODUCTOS PÚBLICOS
+   ========================================================= */
+
+async function getPublicProducts(env) {
+  const { results } = await env.DB.prepare(`
+    ${PRODUCT_SELECT}
+    WHERE p.is_active = 1
+    ORDER BY p.created_at DESC
+  `).all();
+
+  return json({
+    success: true,
+    products: results
+  });
+}
+
+/* =========================================================
+   PRODUCTOS ADMIN
+   ========================================================= */
+
+async function getAdminProducts(env) {
+  const { results } = await env.DB.prepare(`
+    ${PRODUCT_SELECT}
+    ORDER BY p.created_at DESC
+  `).all();
+
+  return json({
+    success: true,
+    products: results
+  });
+}
+
+/* =========================================================
+   CREAR PRODUCTO
+   ========================================================= */
+
+async function createProduct(request, env) {
+  const form = await request.formData();
+  const data = parseProductForm(form);
+
+  const image = form.get("image");
+
+  if (!(image instanceof File) || image.size === 0) {
+    throw new HttpError(
+      400,
+      "Selecciona una imagen para la Catrina."
+    );
+  }
+
+  validateImage(image);
+
+  const productId = crypto.randomUUID();
+  const imageId = crypto.randomUUID();
+  const slug = await createUniqueSlug(env.DB, data.name);
+
+  let uploadedImage = null;
+
+  try {
+    uploadedImage = await uploadImage(
+      env,
+      image,
+      productId
+    );
+
+    await env.DB.batch([
+      env.DB.prepare(`
+        INSERT INTO products (
+          id,
+          sku,
+          name,
+          slug,
+          description,
+          price_cents,
+          currency,
+          stock,
+          material,
+          crafting_time,
+          weight_kg,
+          height_cm,
+          width_cm,
+          depth_cm,
+          is_featured,
+          is_active
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(
+        productId,
+        data.sku,
+        data.name,
+        slug,
+        data.description,
+        data.priceCents,
+        "CAD",
+        data.stock,
+        data.material,
+        data.craftingTime,
+        data.weightKg,
+        data.heightCm,
+        data.widthCm,
+        data.depthCm,
+        data.isFeatured,
+        data.isActive
+      ),
+
+      env.DB.prepare(`
+        INSERT INTO product_images (
+          id,
+          product_id,
+          image_url,
+          alt_text,
+          is_primary,
+          display_order
+        )
+        VALUES (?, ?, ?, ?, 1, 0)
+      `).bind(
+        imageId,
+        productId,
+        uploadedImage.url,
+        data.name
+      )
+    ]);
+
+    const product = await getProductById(
+      env.DB,
+      productId
+    );
+
+    return json(
+      {
+        success: true,
+        product
+      },
+      201
+    );
+  } catch (error) {
+    if (uploadedImage) {
+      await safeDeleteR2(
+        env,
+        uploadedImage.key
+      );
+    }
+
+    throw error;
+  }
+}
+
+/* =========================================================
+   EDITAR PRODUCTO
+   ========================================================= */
+
+async function updateProduct(request, env, productId) {
+  const current = await env.DB.prepare(`
+    SELECT
+      p.id,
+      p.slug,
+      i.image_url
+    FROM products p
+    LEFT JOIN product_images i
+      ON i.product_id = p.id
+      AND i.is_primary = 1
+    WHERE p.id = ?
+    LIMIT 1
+  `)
+    .bind(productId)
+    .first();
+
+  if (!current) {
+    throw new HttpError(
+      404,
+      "La Catrina no existe."
+    );
+  }
+
+  const form = await request.formData();
+  const data = parseProductForm(form);
+
+  const image = form.get("image");
+
+  const hasNewImage =
+    image instanceof File &&
+    image.size > 0;
+
+  let uploadedImage = null;
+
+  if (hasNewImage) {
+    validateImage(image);
+
+    uploadedImage = await uploadImage(
+      env,
+      image,
+      productId
+    );
+  }
+
+  try {
+    const statements = [
+      env.DB.prepare(`
+        UPDATE products
+        SET
+          sku = ?,
+          name = ?,
+          description = ?,
+          price_cents = ?,
+          currency = ?,
+          stock = ?,
+          material = ?,
+          crafting_time = ?,
+          weight_kg = ?,
+          height_cm = ?,
+          width_cm = ?,
+          depth_cm = ?,
+          is_featured = ?,
+          is_active = ?,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).bind(
+        data.sku,
+        data.name,
+        data.description,
+        data.priceCents,
+        "CAD",
+        data.stock,
+        data.material,
+        data.craftingTime,
+        data.weightKg,
+        data.heightCm,
+        data.widthCm,
+        data.depthCm,
+        data.isFeatured,
+        data.isActive,
+        productId
+      )
+    ];
+
+    if (uploadedImage) {
+      statements.push(
+        env.DB.prepare(`
+          DELETE FROM product_images
+          WHERE product_id = ?
+            AND is_primary = 1
+        `).bind(productId)
+      );
+
+      statements.push(
+        env.DB.prepare(`
+          INSERT INTO product_images (
+            id,
+            product_id,
+            image_url,
+            alt_text,
+            is_primary,
+            display_order
+          )
+          VALUES (?, ?, ?, ?, 1, 0)
+        `).bind(
+          crypto.randomUUID(),
+          productId,
+          uploadedImage.url,
+          data.name
+        )
+      );
+    } else {
+      statements.push(
+        env.DB.prepare(`
+          UPDATE product_images
+          SET alt_text = ?
+          WHERE product_id = ?
+            AND is_primary = 1
+        `).bind(
+          data.name,
+          productId
+        )
+      );
+    }
+
+    await env.DB.batch(statements);
+
+    if (
+      uploadedImage &&
+      current.image_url
+    ) {
+      const oldKey = getR2KeyFromUrl(
+        current.image_url
+      );
+
+      if (oldKey) {
+        await safeDeleteR2(env, oldKey);
       }
     }
 
-    // Todo lo demás sigue mostrando tu página normal
-    return env.ASSETS.fetch(request);
+    const product = await getProductById(
+      env.DB,
+      productId
+    );
+
+    return json({
+      success: true,
+      product
+    });
+  } catch (error) {
+    if (uploadedImage) {
+      await safeDeleteR2(
+        env,
+        uploadedImage.key
+      );
+    }
+
+    throw error;
   }
-};
+}
+
+/* =========================================================
+   ELIMINAR PRODUCTO
+   ========================================================= */
+
+async function deleteProduct(env, productId) {
+  const product = await env.DB.prepare(`
+    SELECT id, name
+    FROM products
+    WHERE id = ?
+    LIMIT 1
+  `)
+    .bind(productId)
+    .first();
+
+  if (!product) {
+    throw new HttpError(
+      404,
+      "La Catrina no existe."
+    );
+  }
+
+  const { results: images } =
+    await env.DB.prepare(`
+      SELECT image_url
+      FROM product_images
+      WHERE product_id = ?
+    `)
+      .bind(productId)
+      .all();
+
+  await env.DB.prepare(`
+    DELETE FROM products
+    WHERE id = ?
+  `)
+    .bind(productId)
+    .run();
+
+  const r2Keys = images
+    .map(image =>
+      getR2KeyFromUrl(image.image_url)
+    )
+    .filter(Boolean);
+
+  await Promise.allSettled(
+    r2Keys.map(key =>
+      env.IMAGES.delete(key)
+    )
+  );
+
+  return json({
+    success: true,
+    deletedId: productId
+  });
+}
+
+/* =========================================================
+   OBTENER UN PRODUCTO
+   ========================================================= */
+
+async function getProductById(db, productId) {
+  return db.prepare(`
+    ${PRODUCT_SELECT}
+    WHERE p.id = ?
+    LIMIT 1
+  `)
+    .bind(productId)
+    .first();
+}
+
+/* =========================================================
+   VALIDAR FORMULARIO
+   ========================================================= */
+
+function parseProductForm(form) {
+  return {
+    name: requiredText(
+      form,
+      "name",
+      "Nombre",
+      255
+    ),
+
+    sku: requiredText(
+      form,
+      "sku",
+      "SKU",
+      100
+    ).toUpperCase(),
+
+    description: requiredText(
+      form,
+      "description",
+      "Descripción",
+      5000
+    ),
+
+    priceCents: requiredInteger(
+      form,
+      "price_cents",
+      "Precio",
+      0
+    ),
+
+    stock: requiredInteger(
+      form,
+      "stock",
+      "Stock",
+      0
+    ),
+
+    material: requiredText(
+      form,
+      "material",
+      "Material",
+      255
+    ),
+
+    craftingTime: optionalText(
+      form,
+      "crafting_time",
+      255
+    ),
+
+    weightKg: optionalNumber(
+      form,
+      "weight_kg",
+      "Peso"
+    ),
+
+    heightCm: optionalNumber(
+      form,
+      "height_cm",
+      "Alto"
+    ),
+
+    widthCm: optionalNumber(
+      form,
+      "width_cm",
+      "Ancho"
+    ),
+
+    depthCm: optionalNumber(
+      form,
+      "depth_cm",
+      "Profundidad"
+    ),
+
+    isFeatured:
+      form.get("is_featured") === "1"
+        ? 1
+        : 0,
+
+    isActive:
+      form.get("is_active") === "1"
+        ? 1
+        : 0
+  };
+}
+
+function requiredText(
+  form,
+  field,
+  label,
+  maxLength
+) {
+  const value = String(
+    form.get(field) ?? ""
+  ).trim();
+
+  if (!value) {
+    throw new HttpError(
+      400,
+      `${label} es obligatorio.`
+    );
+  }
+
+  if (value.length > maxLength) {
+    throw new HttpError(
+      400,
+      `${label} es demasiado largo.`
+    );
+  }
+
+  return value;
+}
+
+function optionalText(
+  form,
+  field,
+  maxLength
+) {
+  const value = String(
+    form.get(field) ?? ""
+  ).trim();
+
+  if (!value) return null;
+
+  if (value.length > maxLength) {
+    throw new HttpError(
+      400,
+      "Uno de los campos es demasiado largo."
+    );
+  }
+
+  return value;
+}
+
+function requiredInteger(
+  form,
+  field,
+  label,
+  min
+) {
+  const raw = String(
+    form.get(field) ?? ""
+  ).trim();
+
+  const value = Number(raw);
+
+  if (
+    raw === "" ||
+    !Number.isInteger(value) ||
+    value < min
+  ) {
+    throw new HttpError(
+      400,
+      `${label} no es válido.`
+    );
+  }
+
+  return value;
+}
+
+function optionalNumber(
+  form,
+  field,
+  label
+) {
+  const raw = String(
+    form.get(field) ?? ""
+  ).trim();
+
+  if (raw === "") return null;
+
+  const value = Number(raw);
+
+  if (
+    !Number.isFinite(value) ||
+    value < 0
+  ) {
+    throw new HttpError(
+      400,
+      `${label} no es válido.`
+    );
+  }
+
+  return value;
+}
+
+/* =========================================================
+   VALIDAR IMAGEN
+   ========================================================= */
+
+function validateImage(file) {
+  if (!IMAGE_TYPES.has(file.type)) {
+    throw new HttpError(
+      400,
+      "La imagen debe ser JPG, PNG o WebP."
+    );
+  }
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    throw new HttpError(
+      400,
+      "La imagen no puede superar los 5 MB."
+    );
+  }
+}
+
+/* =========================================================
+   SUBIR IMAGEN A R2
+   ========================================================= */
+
+async function uploadImage(
+  env,
+  file,
+  productId
+) {
+  const extension =
+    IMAGE_TYPES.get(file.type);
+
+  const key =
+    `products/${productId}/` +
+    `${crypto.randomUUID()}.${extension}`;
+
+  await env.IMAGES.put(
+    key,
+    file,
+    {
+      httpMetadata: {
+        contentType: file.type,
+        cacheControl:
+          "public, max-age=31536000, immutable"
+      }
+    }
+  );
+
+  return {
+    key,
+    url: `/media/${key}`
+  };
+}
+
+/* =========================================================
+   SERVIR IMAGEN DESDE R2
+   ========================================================= */
+
+async function serveImage(pathname, env) {
+  const encodedKey = pathname.slice(
+    "/media/".length
+  );
+
+  let key;
+
+  try {
+    key = decodeURIComponent(encodedKey);
+  } catch {
+    return new Response(
+      "Ruta de imagen inválida.",
+      { status: 400 }
+    );
+  }
+
+  if (
+    !key ||
+    !key.startsWith("products/")
+  ) {
+    return new Response(
+      "Imagen no encontrada.",
+      { status: 404 }
+    );
+  }
+
+  const object = await env.IMAGES.get(key);
+
+  if (!object) {
+    return new Response(
+      "Imagen no encontrada.",
+      { status: 404 }
+    );
+  }
+
+  const headers = new Headers();
+
+  object.writeHttpMetadata(headers);
+
+  headers.set(
+    "etag",
+    object.httpEtag
+  );
+
+  headers.set(
+    "Cache-Control",
+    "public, max-age=31536000, immutable"
+  );
+
+  headers.set(
+    "X-Content-Type-Options",
+    "nosniff"
+  );
+
+  return new Response(
+    object.body,
+    {
+      status: 200,
+      headers
+    }
+  );
+}
+
+/* =========================================================
+   ELIMINAR IMAGEN R2 DE FORMA SEGURA
+   ========================================================= */
+
+async function safeDeleteR2(env, key) {
+  try {
+    await env.IMAGES.delete(key);
+  } catch (error) {
+    console.error(
+      "No se pudo eliminar la imagen de R2:",
+      error
+    );
+  }
+}
+
+function getR2KeyFromUrl(imageUrl) {
+  if (
+    typeof imageUrl !== "string" ||
+    !imageUrl.startsWith("/media/")
+  ) {
+    return null;
+  }
+
+  return imageUrl.slice(
+    "/media/".length
+  );
+}
+
+/* =========================================================
+   SLUG AUTOMÁTICO
+   ========================================================= */
+
+async function createUniqueSlug(
+  db,
+  name
+) {
+  const base =
+    slugify(name) || "catrina";
+
+  let slug = base;
+  let suffix = 2;
+
+  while (true) {
+    const exists =
+      await db.prepare(`
+        SELECT id
+        FROM products
+        WHERE slug = ?
+        LIMIT 1
+      `)
+        .bind(slug)
+        .first();
+
+    if (!exists) {
+      return slug;
+    }
+
+    slug = `${base}-${suffix}`;
+    suffix++;
+  }
+}
+
+function slugify(value) {
+  return String(value)
+    .normalize("NFD")
+    .replace(
+      /[\u0300-\u036f]/g,
+      ""
+    )
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/* =========================================================
+   RESPUESTAS
+   ========================================================= */
+
+function json(data, status = 200) {
+  return Response.json(
+    data,
+    { status }
+  );
+}
+
+function handleError(error) {
+  console.error(error);
+
+  if (error instanceof HttpError) {
+    return json(
+      {
+        success: false,
+        error: error.message
+      },
+      error.status
+    );
+  }
+
+  const message =
+    String(error?.message || "");
+
+  if (
+    message.includes(
+      "UNIQUE constraint failed: products.sku"
+    )
+  ) {
+    return json(
+      {
+        success: false,
+        error:
+          "Ya existe una Catrina con ese SKU."
+      },
+      409
+    );
+  }
+
+  if (
+    message.includes(
+      "UNIQUE constraint failed: products.slug"
+    )
+  ) {
+    return json(
+      {
+        success: false,
+        error:
+          "Ya existe un producto con ese identificador."
+      },
+      409
+    );
+  }
+
+  return json(
+    {
+      success: false,
+      error:
+        "Ocurrió un error interno en el servidor."
+    },
+    500
+  );
+}
