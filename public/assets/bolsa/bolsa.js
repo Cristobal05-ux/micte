@@ -222,7 +222,6 @@
       await refresh();
       const p = products.get(String(id));
       if (!p || p.is_active === 0 || p.is_active === false || p.stock < 1) return say("Esta pieza ya no está disponible.");
-      const existing = items.find(item => item.id === p.id);
       const existing = items.find(
         item => item.id === p.id
       );
