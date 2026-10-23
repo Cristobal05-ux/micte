@@ -111,10 +111,41 @@
           content.append(el("p", "mb-unavailable", !verified ? "Verificación pendiente" : "No disponible · excluida del total"));
         } else {
           const quantity = el("div", "mb-quantity");
-          quantity.append(control(`Restar una unidad de ${name}`, "−", "minus", line.id, line.quantity <= 1));
-          const count = el("span", "", String(line.quantity));
-          count.setAttribute("aria-label", `Cantidad: ${line.quantity}`);
-          quantity.append(count, control(`Agregar una unidad de ${name}`, "+", "plus", line.id, line.quantity >= p.stock));
+          quantity.append(
+            control(
+              `Restar una unidad de ${name}`,
+              "−",
+              "minus",
+              line.id,
+              line.quantity <= 1
+            )
+          );
+
+          const count = el(
+            "span",
+            "",
+            String(line.quantity)
+          );
+
+          count.setAttribute(
+            "aria-label",
+            `Cantidad: ${line.quantity}`
+          );
+
+          quantity.append(
+            count,
+            control(
+              `Agregar una unidad de ${name}`,
+              "+",
+              "plus",
+              line.id
+            )
+          );
+
+          content.append(
+            quantity,
+            el("p", "mb-stock", "Disponible")
+          );
           content.append(quantity, el("p", "mb-stock", line.quantity >= p.stock ? "Máximo disponible en tu bolsa" : `${p.stock} disponibles`));
         }
         const bottom = el("div", "mb-item-bottom");
@@ -192,7 +223,18 @@
       const p = products.get(String(id));
       if (!p || p.is_active === 0 || p.is_active === false || p.stock < 1) return say("Esta pieza ya no está disponible.");
       const existing = items.find(item => item.id === p.id);
-      if (existing && existing.quantity >= p.stock) return say("Ya tienes el máximo disponible de esta pieza.");
+      const existing = items.find(
+        item => item.id === p.id
+      );
+
+      if (existing) {
+        existing.quantity++;
+      } else {
+        items.push({
+          id: p.id,
+          quantity: 1
+        });
+      }
       if (existing) existing.quantity++;
       else items.push({ id: p.id, quantity: 1 });
       save();
@@ -258,7 +300,15 @@
     add, open, products: refresh,
     canAdd(id) {
       const p = products.get(String(id));
-      return verified && !busy && p && p.is_active !== 0 && p.is_active !== false && p.stock > (items.find(item => item.id === String(id))?.quantity || 0);
+
+      return Boolean(
+        verified &&
+        !busy &&
+        p &&
+        p.is_active !== 0 &&
+        p.is_active !== false &&
+        p.stock > 0
+      );
     }
   });
   render();

@@ -31,7 +31,8 @@
     const lines = items.map(item => {
       const product = products.get(item.id);
       const active = product && product.is_active !== 0 && product.is_active !== false;
-      const quantity = active ? Math.min(item.quantity, product.stock) : 0;
+      const available = active && product.stock > 0;
+      const quantity = available ? item.quantity : 0;
       const subtotal = quantity ? quantity * product.price_cents : 0;
       units += quantity;
       totalCents += subtotal;
