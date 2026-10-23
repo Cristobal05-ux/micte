@@ -669,31 +669,6 @@ function optionalText(
   return value;
 }
 
-function requiredInteger(
-  form,
-  field,
-  label,
-  min
-) {
-  const raw = String(
-    form.get(field) ?? ""
-  ).trim();
-
-  const value = Number(raw);
-
-  if (
-    raw === "" ||
-    !Number.isInteger(value) ||
-    value < min
-  ) {
-    throw new HttpError(
-      400,
-      `${label} no es válido.`
-    );
-  }
-
-  return value;
-}
 
 function requiredInteger(form, field, label, min) {
   const raw = String(form.get(field) ?? "").trim();
@@ -734,32 +709,6 @@ function optionalNumber(form, field, label) {
   const value = Number(raw);
 
   if (!Number.isFinite(value) || value < 0) {
-    throw new HttpError(
-      400,
-      `${label} no es válido.`
-    );
-  }
-
-  return value;
-}
-
-function optionalNumber(
-  form,
-  field,
-  label
-) {
-  const raw = String(
-    form.get(field) ?? ""
-  ).trim();
-
-  if (raw === "") return null;
-
-  const value = Number(raw);
-
-  if (
-    !Number.isFinite(value) ||
-    value < 0
-  ) {
     throw new HttpError(
       400,
       `${label} no es válido.`
