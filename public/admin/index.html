@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administración | Micté</title>
+  <link rel="stylesheet" href="../assets/admin.css">
+  <script src="../assets/admin.js" defer></script>
+</head>
+<body>
+
+  <!-- =========================
+       ENCABEZADO
+  ========================== -->
+  <header class="admin-header">
+    <div class="admin-brand">
+      <span class="admin-brand-name">Micté</span>
+      <span class="admin-brand-section">Administración</span>
+    </div>
+    <a href="../index.html" class="admin-site-link" target="_blank" rel="noopener noreferrer">
+      Ver tienda
+    </a>
+  </header>
+
+  <!-- =========================
+       CONTENIDO PRINCIPAL
+  ========================== -->
+  <main class="admin-main">
+
+    <section class="admin-heading">
+      <div>
+        <p class="admin-eyebrow">Gestión de catálogo</p>
+        <h1>Catrinas</h1>
+        <p class="admin-description">
+          Administra las piezas disponibles en el catálogo de Micté.
+        </p>
+      </div>
+      <button type="button" class="admin-primary-button" id="btn-nuevo-producto">
+        + Nueva Catrina
+      </button>
+    </section>
+
+    <!-- =========================
+         RESUMEN
+    ========================== -->
+    <section class="admin-summary" aria-label="Resumen del catálogo">
+      <article class="admin-summary-card">
+        <span>Total de piezas</span>
+        <strong id="total-productos">—</strong>
+      </article>
+      <article class="admin-summary-card">
+        <span>Disponibles</span>
+        <strong id="total-disponibles">—</strong>
+      </article>
+      <article class="admin-summary-card">
+        <span>Agotadas</span>
+        <strong id="total-agotadas">—</strong>
+      </article>
+    </section>
+
+    <!-- =========================
+         HERRAMIENTAS
+    ========================== -->
+    <section class="admin-tools">
+      <div class="admin-search">
+        <label for="buscar-producto">Buscar producto</label>
+        <input type="search" id="buscar-producto" placeholder="Buscar por nombre o SKU..." autocomplete="off">
+      </div>
+    </section>
+
+    <!-- =========================
+         ESTADOS
+    ========================== -->
+    <p id="admin-status" class="admin-status" role="status" aria-live="polite">
+      Cargando productos...
+    </p>
+
+    <!-- =========================
+         LISTADO DE PRODUCTOS
+    ========================== -->
+    <section class="admin-products" id="admin-products" aria-label="Productos" aria-busy="true"></section>
+
+    <!-- ESTADO VACÍO -->
+    <section class="admin-empty" id="admin-empty" hidden>
+      <h2>No hay productos</h2>
+      <p>Agrega la primera Catrina para comenzar a administrar el catálogo.</p>
+      <button type="button" class="admin-primary-button" id="btn-nuevo-producto-vacio">
+        + Nueva Catrina
+      </button>
+    </section>
+
+    <!-- ERROR -->
+    <section class="admin-error" id="admin-error" hidden>
+      <h2>No pudimos cargar los productos</h2>
+      <p>Intenta nuevamente.</p>
+      <button type="button" id="btn-reintentar">
+        Reintentar
+      </button>
+    </section>
+
+  </main>
+
+  <!-- =========================
+       TEMPLATE PRODUCTO
+  ========================== -->
+  <template id="admin-product-template">
+    <article class="admin-product-card">
+      <div class="admin-product-image-container">
+        <img class="admin-product-image" src="" alt="" loading="lazy">
+      </div>
+      <div class="admin-product-content">
+        <div class="admin-product-heading">
+          <div>
+            <span class="admin-product-sku"></span>
+            <h2 class="admin-product-name"></h2>
+          </div>
+          <span class="admin-product-status"></span>
+        </div>
+        <p class="admin-product-description"></p>
+        <div class="admin-product-data">
+          <div>
+            <span>Precio</span>
+            <strong class="admin-product-price"></strong>
+          </div>
+          <div>
+            <span>Stock</span>
+            <strong class="admin-product-stock"></strong>
+          </div>
+        </div>
+        <div class="admin-product-actions">
+          <button type="button" class="admin-edit-button">Editar</button>
+          <button type="button" class="admin-delete-button">Eliminar</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <!-- =========================
+       MODAL CREAR / EDITAR
+  ========================== -->
+  <dialog class="admin-dialog" id="product-dialog">
+    <form id="product-form" class="admin-form">
+      <div class="admin-dialog-header">
+        <div>
+          <p class="admin-eyebrow">Producto</p>
+          <h2 id="product-dialog-title">Nueva Catrina</h2>
+        </div>
+        <button type="button" id="btn-cerrar-dialog" aria-label="Cerrar">×</button>
+      </div>
+
+      <input type="hidden" id="product-id" name="id">
+
+      <!-- NOMBRE -->
+      <div class="admin-field">
+        <label for="product-name">Nombre</label>
+        <input type="text" id="product-name" name="name" required maxlength="150">
+      </div>
+
+      <!-- SKU -->
+      <div class="admin-field">
+        <label for="product-sku">SKU</label>
+        <input type="text" id="product-sku" name="sku" required maxlength="100">
+      </div>
+
+      <!-- DESCRIPCIÓN -->
+      <div class="admin-field">
+        <label for="product-description">Descripción</label>
+        <textarea id="product-description" name="description" rows="5" required></textarea>
+      </div>
+
+      <div class="admin-fields-grid">
+        <!-- PRECIO -->
+        <div class="admin-field">
+          <label for="product-price">Precio</label>
+          <div class="admin-price-input">
+            <input type="number" id="product-price" name="price" min="0" step="0.01" required>
+            <span>CAD</span>
+          </div>
+        </div>
+
+        <!-- STOCK -->
+        <div class="admin-field">
+          <label for="product-stock">Stock</label>
+          <input type="number" id="product-stock" name="stock" min="0" step="1" required>
+        </div>
+      </div>
+
+      <!-- MATERIAL -->
+      <div class="admin-field">
+        <label for="product-material">Material</label>
+        <input type="text" id="product-material" name="material" required>
+      </div>
+
+      <!-- TIEMPO -->
+      <div class="admin-field">
+        <label for="product-crafting-time">Tiempo de elaboración</label>
+        <input type="text" id="product-crafting-time" name="crafting_time" placeholder="Ej. 3 semanas">
+      </div>
+
+      <div class="admin-fields-grid">
+        <!-- PESO -->
+        <div class="admin-field">
+          <label for="product-weight">Peso (kg)</label>
+          <input type="number" id="product-weight" name="weight_kg" min="0" step="0.01">
+        </div>
+
+        <!-- ALTURA -->
+        <div class="admin-field">
+          <label for="product-height">Alto (cm)</label>
+          <input type="number" id="product-height" name="height_cm" min="0" step="0.1">
+        </div>
+
+        <!-- ANCHO -->
+        <div class="admin-field">
+          <label for="product-width">Ancho (cm)</label>
+          <input type="number" id="product-width" name="width_cm" min="0" step="0.1">
+        </div>
+
+        <!-- PROFUNDIDAD -->
+        <div class="admin-field">
+          <label for="product-depth">Profundidad (cm)</label>
+          <input type="number" id="product-depth" name="depth_cm" min="0" step="0.1">
+        </div>
+      </div>
+
+      <!-- IMAGEN -->
+      <div class="admin-field">
+        <label for="product-image">Imagen</label>
+        <input type="file" id="product-image" name="image" accept="image/jpeg,image/png,image/webp">
+        <small>JPG, PNG o WebP.</small>
+      </div>
+
+      <!-- OPCIONES -->
+      <div class="admin-checkboxes">
+        <label>
+          <input type="checkbox" id="product-featured" name="is_featured">
+          Pieza destacada
+        </label>
+        <label>
+          <input type="checkbox" id="product-active" name="is_active" checked>
+          Producto activo
+        </label>
+      </div>
+
+      <!-- BOTONES -->
+      <div class="admin-form-actions">
+        <button type="button" id="btn-cancelar">Cancelar</button>
+        <button type="submit" class="admin-primary-button" id="btn-guardar-producto">Guardar Catrina</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- =========================
+       CONFIRMACIÓN DE ELIMINACIÓN
+  ========================== -->
+  <dialog class="admin-confirm-dialog" id="delete-dialog">
+    <div>
+      <p class="admin-eyebrow">Confirmación</p>
+      <h2>Eliminar Catrina</h2>
+      <p>Esta acción eliminará la pieza del catálogo.</p>
+      <strong id="delete-product-name"></strong>
+      <div class="admin-form-actions">
+        <button type="button" id="btn-cancelar-eliminar">Cancelar</button>
+        <button type="button" class="admin-danger-button" id="btn-confirmar-eliminar">Eliminar</button>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>
