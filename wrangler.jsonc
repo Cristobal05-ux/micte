@@ -14,5 +14,12 @@
       "database_name": "micte_db",
       "database_id": "7d76885c-5a04-4761-ab00-b7b86d1d704f"
     }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "micte-images"
+    }
   ]
 }
