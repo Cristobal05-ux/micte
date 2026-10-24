@@ -12,19 +12,23 @@
   <link rel="stylesheet" href="./assets/catalogo/catalogo.css?v=20261023-2">
   <link rel="stylesheet" href="./assets/bolsa/bolsa.css?v=1">
 
-  <script src="./assets/bolsa/bolsa-core.js?v=1" defer></script>
+    <script src="./assets/idiomas/traducciones.js?v=1" defer></script>
+  <script src="./assets/idiomas/productos-idiomas.js?v=1" defer></script>
+  <script src="./assets/idiomas/idiomas.js?v=1" defer></script>
+    <script src="./assets/bolsa/bolsa-core.js?v=1" defer></script>
   <script src="./assets/bolsa/bolsa.js?v=1" defer></script>
-  <script src="./assets/catalogo/catalogo.js?v=20261023-2" defer></script>
+  <script src="./assets/catalogo/catalogo.js?v=idiomas-1" defer></script>
   <link
     rel="stylesheet"
     href="./assets/carga-micte/carga-micte.css?v=1"
   >
 
   <script
-    src="./assets/carga-micte/carga-micte.js?v=2"
+    src="./assets/carga-micte/carga-micte.js?v=idiomas-1"
     defer
   ></script>
 
+  <link rel="stylesheet" href="./assets/idiomas/idiomas.css?v=1">
 </head>
 <body class="catalogo-page">
   <a class="skip-link" href="#coleccion">Ir a la colección</a>
@@ -37,6 +41,14 @@
       <img src="./imagenes/mictepng2.webp" alt="Micté">
     </a>
     <div class="catalogo-tools">
+          <label class="micte-idioma micte-idioma--compact">
+            <span>Idioma</span>
+            <select data-idioma-select aria-label="Idioma">
+              <option value="es" lang="es">Español</option>
+              <option value="en" lang="en">English</option>
+              <option value="fr" lang="fr">Français</option>
+            </select>
+          </label>
       <p class="destino">
         Envíos a Canadá
         <span aria-hidden="true">·</span>

@@ -88,7 +88,7 @@
     bloquear();
     overlay.setAttribute("aria-hidden", "false");
     overlay.classList.add("mf-activa");
-    texto.textContent = "Cargando…";
+    texto.textContent = window.MicteIdiomas?.t("Cargando…") || "Cargando…";
     limite = setTimeout(() => { borrarPaso(); ocultar(); }, MAXIMO);
     return inicio;
   }
@@ -117,6 +117,19 @@
       catch { borrarPaso(); ocultar(true); }
     }, reducido.matches ? 0 : MINIMO);
   }
+  // Cambio de idioma en la misma página: no recarga ni vuelve a ejecutar la intro.
+  window.micteTransicion = async function (actualizar) {
+    if (salida || typeof actualizar !== "function") return;
+    salida = true;
+    mostrar();
+    try {
+      if (!reducido.matches) await new Promise(resolve => setTimeout(resolve, MINIMO));
+      await actualizar();
+      // El nuevo texto ya está aplicado cuando se retira la flor.
+    } finally {
+      ocultar(reducido.matches);
+    }
+  };
   window.micteNavegar = navegar;
   document.addEventListener("click", event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

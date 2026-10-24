@@ -435,6 +435,7 @@
 
   function abrirDetalle(producto, boton) {
     ultimoBoton = boton;
+    dialogo.dataset.productoId = producto.id;
 
     $("#detalle-nombre").textContent =
       producto.nombre;
@@ -791,6 +792,8 @@
       if (!respuestaAPI.success || !Array.isArray(respuestaAPI.products)) {
         throw new Error("Respuesta de productos no válida");
       }
+
+      window.MicteIdiomas?.registerProducts(respuestaAPI.products);
 
       const productosD1 = respuestaAPI.products.map(p => ({
         id: p.id,

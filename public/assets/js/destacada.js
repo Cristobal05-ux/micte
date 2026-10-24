@@ -11,6 +11,8 @@
   const imagen = seccion.querySelector("[data-destacada-imagen]");
 
   function mostrarPieza(producto) {
+    seccion.dataset.productoId = producto.id;
+    window.MicteIdiomas?.registerProducts([producto]);
     if (nombre) {
       nombre.textContent = producto.name || "";
     }

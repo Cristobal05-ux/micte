@@ -22,6 +22,9 @@
     <link rel="stylesheet" href="./assets/bolsa/bolsa.css?v=1">
 
     <!-- JS -->
+    <script src="./assets/idiomas/traducciones.js?v=1" defer></script>
+  <script src="./assets/idiomas/productos-idiomas.js?v=1" defer></script>
+  <script src="./assets/idiomas/idiomas.js?v=1" defer></script>
     <script src="./assets/bolsa/bolsa-core.js?v=1" defer></script>
     <script src="./assets/bolsa/bolsa.js?v=1" defer></script>
     <script src="./assets/js/mariposa.js?v=2" defer></script>
@@ -29,7 +32,7 @@
     <script src="./assets/js/layout.js?v=10" defer></script>
     <script src="./assets/js/slogan.js?v=2" defer></script>
     <script src="./assets/js/carrusel_arco.js?v=1" defer></script>
-    <script src="./assets/js/destacada.js?v=1" defer></script>
+    <script src="./assets/js/destacada.js?v=idiomas-1" defer></script>
 
     <!-- Carga de recursos -->
     <link
@@ -45,11 +48,12 @@
     >
 
     <script
-      src="./assets/carga-micte/carga-micte.js?v=2"
+      src="./assets/carga-micte/carga-micte.js?v=idiomas-1"
       defer
     ></script>
 
-  </head>
+    <link rel="stylesheet" href="./assets/idiomas/idiomas.css?v=1">
+</head>
   <body>
     <!-- Pantalla de bienvenida -->
     <div class="intro-micte" id="intro-micte">
@@ -91,7 +95,14 @@
             <button type="button" data-micte-href="./nuestra-historia.html">
               Nuestra Historia
             </button>
-          <!--  <button type="button">Idioma</button> -->
+            <label class="micte-idioma">
+            <span>Idioma</span>
+            <select data-idioma-select aria-label="Idioma">
+              <option value="es" lang="es">Español</option>
+              <option value="en" lang="en">English</option>
+              <option value="fr" lang="fr">Français</option>
+            </select>
+          </label>
             <button
               type="button"
               onclick="

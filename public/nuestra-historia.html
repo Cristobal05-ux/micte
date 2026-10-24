@@ -11,6 +11,9 @@
   <link rel="preload" href="./assets/fonts/imperial-script-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/historia/historia.css?v=1">
+    <script src="./assets/idiomas/traducciones.js?v=1" defer></script>
+  <script src="./assets/idiomas/productos-idiomas.js?v=1" defer></script>
+  <script src="./assets/idiomas/idiomas.js?v=1" defer></script>
   <script src="./assets/historia/configuracion.js?v=1" defer></script>
   <script src="./assets/historia/historia.js?v=1" defer></script>
 
@@ -20,10 +23,11 @@
   >
 
   <script
-    src="./assets/carga-micte/carga-micte.js?v=2"
+    src="./assets/carga-micte/carga-micte.js?v=idiomas-1"
     defer
   ></script>
 
+  <link rel="stylesheet" href="./assets/idiomas/idiomas.css?v=1">
 </head>
 <body class="nh-page" id="arriba">
   <a class="nh-skip" href="#contenido">Saltar al contenido</a>
@@ -41,7 +45,16 @@
     <nav class="nh-nav nh-wrap" aria-label="Navegación principal">
       <a class="nh-nav-back" href="./index.html"><svg aria-hidden="true" class="nh-arrow nh-arrow--left"><use href="#flecha"/></svg><span>Volver al inicio</span></a>
       <a class="nh-brand" href="./index.html" aria-label="Micté, inicio" data-marca><span>Micté</span></a>
-      <a class="nh-nav-catalog" href="./catalogo.html"><span>Ver catálogo</span><svg aria-hidden="true" class="nh-arrow"><use href="#flecha"/></svg></a>
+      <div class="nh-nav-actions"><a class="nh-nav-catalog" href="./catalogo.html"><span>Ver catálogo</span><svg aria-hidden="true" class="nh-arrow"><use href="#flecha"/></svg></a>
+<label class="micte-idioma micte-idioma--compact">
+            <span>Idioma</span>
+            <select data-idioma-select aria-label="Idioma">
+              <option value="es" lang="es">Español</option>
+              <option value="en" lang="en">English</option>
+              <option value="fr" lang="fr">Français</option>
+            </select>
+          </label>
+</div>
     </nav>
     <div class="nh-progress" aria-hidden="true"><span></span></div>
   </header>
