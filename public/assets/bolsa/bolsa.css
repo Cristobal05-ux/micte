@@ -37,13 +37,86 @@
 .mb-total { border-top: 1px solid #cdbca3; padding-top: 12px; margin-top: 12px; font-weight: 600; color: #4d1411; }
 .mb-total small { font-size: 9px; font-weight: 400; }
 .mb-note { margin: 10px 0 14px; font-size: 10px; line-height: 1.65; color: #67513f; }
-.mb-drawer .mb-continue, .mb-drawer .mb-retry { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 1px solid #4d1411; border-radius: 6px; padding: 13px 18px; min-height: 44px; background: #4d1411; color: #f5eddb; font-size: 11px; transition: background-color 250ms ease; }
-.mb-drawer .mb-retry { justify-content: center; margin-bottom: 8px; background: transparent; color: #4d1411; }
-.mb-empty { padding: 45px 0; text-align: center; }
-.mb-empty p { font: 400 38px/1.2 "Imperial Script", cursive; color: #4d1411; margin: 0 0 15px; }
-.mb-empty span { font-size: 11px; }
-.mb-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (hover: hover) { .mb-drawer .mb-continue:hover { background: #925333; } .mb-drawer .mb-icon:hover { background: #ffffff15; } }
+
+
+.mb-drawer .mb-checkout,
+.mb-drawer .mb-continue,
+.mb-drawer .mb-retry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 13px 18px;
+  border: 1px solid #4d1411;
+  border-radius: 6px;
+  font-size: 11px;
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    opacity 250ms ease;
+}
+
+.mb-drawer .mb-checkout {
+  margin-bottom: 8px;
+  background: #4d1411;
+  color: #f5eddb;
+}
+
+.mb-drawer .mb-continue {
+  background: transparent;
+  color: #4d1411;
+}
+
+.mb-drawer .mb-retry {
+  justify-content: center;
+  margin-bottom: 8px;
+  background: transparent;
+  color: #4d1411;
+}
+
+.mb-empty {
+  padding: 45px 0;
+  text-align: center;
+}
+
+.mb-empty p {
+  font: 400 38px/1.2 "Imperial Script", cursive;
+  color: #4d1411;
+  margin: 0 0 15px;
+}
+
+.mb-empty span {
+  font-size: 11px;
+}
+
+.mb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .mb-drawer .mb-checkout:not(:disabled):hover {
+    background: #925333;
+  }
+
+  .mb-drawer .mb-continue:hover {
+    background: #4d1411;
+    color: #f5eddb;
+  }
+
+  .mb-drawer .mb-icon:hover {
+    background: #ffffff15;
+  }
+}
+
+
 @media (max-width: 420px) {
   .mb-head { padding: 18px; } .mb-head h2 { font-size: 50px; }
   .mb-scroll { padding-inline: 18px; } .mb-status { padding: 9px 18px; }
