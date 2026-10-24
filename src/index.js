@@ -254,7 +254,7 @@ async function handleStripeWebhook(request, env) {
     );
   }
 
-  if (event.type === "checkout.session.completed") {
+    if (event.type === "checkout.session.completed") {
     const session =
       event.data?.object;
 
@@ -262,18 +262,12 @@ async function handleStripeWebhook(request, env) {
       session &&
       session.payment_status === "paid"
     ) {
+      await savePaidStripeOrder(session, env);
+
       console.log(
-        "Pago confirmado por Stripe:",
+        "Pedido guardado correctamente:",
         session.id
       );
-
-      /*
-       * AQUÍ guardaremos después:
-       * - orders
-       * - order_items
-       *
-       * Todavía no lo hacemos.
-       */
     }
   }
 
@@ -282,6 +276,416 @@ async function handleStripeWebhook(request, env) {
   });
 }
 
+async function savePaidStripeOrder(session, env) {
+  const sessionId =
+    String(session?.id ?? "").trim();
+
+  if (!sessionId) {
+    throw new Error(
+      "La sesión de Stripe no tiene identificador."
+    );
+  }
+
+  /*
+   * Stripe puede reenviar webhooks.
+   * Si ya guardamos esta sesión, no hacemos nada.
+   */
+  const existingOrder =
+    await env.DB.prepare(`
+      SELECT id
+      FROM orders
+      WHERE payment_reference = ?
+      LIMIT 1
+    `)
+      .bind(sessionId)
+      .first();
+
+  if (existingOrder) {
+    console.log(
+      "Pedido ya procesado:",
+      sessionId
+    );
+
+    return;
+  }
+
+  /*
+   * Recuperamos las líneas directamente desde Stripe.
+   * Nunca confiamos en productos enviados por el navegador.
+   */
+  const lineItems =
+    await getStripeCheckoutLineItems(
+      sessionId,
+      env
+    );
+
+  if (lineItems.length === 0) {
+    throw new Error(
+      "Stripe no devolvió productos para el pedido."
+    );
+  }
+
+  const customerDetails =
+    session.customer_details || {};
+
+  const shippingDetails =
+    session.shipping_details || {};
+
+  const customerName =
+    String(
+      shippingDetails.name ||
+      customerDetails.name ||
+      ""
+    ).trim();
+
+  const contactEmail =
+    String(
+      customerDetails.email || ""
+    ).trim();
+
+  const contactPhone =
+    customerDetails.phone
+      ? String(customerDetails.phone).trim()
+      : null;
+
+  const shippingAddress =
+    formatStripeAddress(
+      shippingDetails.address ||
+      customerDetails.address
+    );
+
+  if (!customerName) {
+    throw new Error(
+      "Stripe no devolvió el nombre del cliente."
+    );
+  }
+
+  if (!contactEmail) {
+    throw new Error(
+      "Stripe no devolvió el correo del cliente."
+    );
+  }
+
+  if (!shippingAddress) {
+    throw new Error(
+      "Stripe no devolvió la dirección de envío."
+    );
+  }
+
+  const subtotalCents =
+    Number(session.amount_subtotal);
+
+  const totalCents =
+    Number(session.amount_total);
+
+  if (
+    !Number.isSafeInteger(subtotalCents) ||
+    subtotalCents < 0 ||
+    !Number.isSafeInteger(totalCents) ||
+    totalCents < 0
+  ) {
+    throw new Error(
+      "Stripe devolvió un total de pedido inválido."
+    );
+  }
+
+  const currency =
+    String(session.currency || "CAD")
+      .trim()
+      .toUpperCase();
+
+  const orderId =
+    crypto.randomUUID();
+
+  /*
+   * Comprobamos qué product_id siguen existiendo.
+   * Si una Catrina fue eliminada mientras el cliente
+   * estaba pagando, conservaremos el artículo histórico
+   * pero product_id será NULL.
+   */
+  const productIds =
+    [
+      ...new Set(
+        lineItems
+          .map(item =>
+            String(
+              item?.price?.product
+                ?.metadata?.product_id ?? ""
+            ).trim()
+          )
+          .filter(Boolean)
+      )
+    ];
+
+  const existingProductIds =
+    new Set();
+
+  if (productIds.length > 0) {
+    const placeholders =
+      productIds.map(() => "?").join(", ");
+
+    const { results } =
+      await env.DB.prepare(`
+        SELECT id
+        FROM products
+        WHERE id IN (${placeholders})
+      `)
+        .bind(...productIds)
+        .all();
+
+    for (const product of results) {
+      existingProductIds.add(
+        String(product.id)
+      );
+    }
+  }
+
+  const statements = [];
+
+  statements.push(
+    env.DB.prepare(`
+      INSERT INTO orders (
+        id,
+        customer_name,
+        contact_email,
+        contact_phone,
+        shipping_address,
+        subtotal_cents,
+        total_cents,
+        currency,
+        payment_method,
+        payment_reference,
+        payment_status
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(
+      orderId,
+      customerName,
+      contactEmail,
+      contactPhone,
+      shippingAddress,
+      subtotalCents,
+      totalCents,
+      currency,
+      "stripe",
+      sessionId,
+      "paid"
+    )
+  );
+
+  for (const item of lineItems) {
+    const product =
+      item?.price?.product;
+
+    if (
+      !product ||
+      typeof product !== "object"
+    ) {
+      throw new Error(
+        "Stripe no devolvió los datos del producto."
+      );
+    }
+
+    const metadata =
+      product.metadata || {};
+
+    const stripeProductId =
+      String(
+        metadata.product_id || ""
+      ).trim();
+
+    const productSku =
+      String(
+        metadata.product_sku || ""
+      ).trim();
+
+    const productName =
+      String(
+        product.name ||
+        item.description ||
+        ""
+      ).trim();
+
+    const quantity =
+      Number(item.quantity);
+
+    const unitPriceCents =
+      Number(item?.price?.unit_amount);
+
+    if (!productSku) {
+      throw new Error(
+        "Un producto de Stripe no tiene SKU."
+      );
+    }
+
+    if (!productName) {
+      throw new Error(
+        "Un producto de Stripe no tiene nombre."
+      );
+    }
+
+    if (
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1
+    ) {
+      throw new Error(
+        "Stripe devolvió una cantidad inválida."
+      );
+    }
+
+    if (
+      !Number.isSafeInteger(unitPriceCents) ||
+      unitPriceCents < 0
+    ) {
+      throw new Error(
+        "Stripe devolvió un precio inválido."
+      );
+    }
+
+    const localProductId =
+      existingProductIds.has(stripeProductId)
+        ? stripeProductId
+        : null;
+
+    statements.push(
+      env.DB.prepare(`
+        INSERT INTO order_items (
+          id,
+          order_id,
+          product_id,
+          product_name,
+          product_sku,
+          quantity,
+          unit_price_cents
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).bind(
+        crypto.randomUUID(),
+        orderId,
+        localProductId,
+        productName,
+        productSku,
+        quantity,
+        unitPriceCents
+      )
+    );
+  }
+
+  try {
+    await env.DB.batch(statements);
+  } catch (error) {
+    /*
+     * Puede ocurrir si Stripe envía el mismo webhook
+     * simultáneamente dos veces.
+     *
+     * El índice UNIQUE de payment_reference es nuestra
+     * última barrera contra duplicados.
+     */
+    const duplicate =
+      await env.DB.prepare(`
+        SELECT id
+        FROM orders
+        WHERE payment_reference = ?
+        LIMIT 1
+      `)
+        .bind(sessionId)
+        .first();
+
+    if (duplicate) {
+      console.log(
+        "Pedido ya guardado por otra entrega:",
+        sessionId
+      );
+
+      return;
+    }
+
+    throw error;
+  }
+}
+
+
+async function getStripeCheckoutLineItems(
+  sessionId,
+  env
+) {
+  if (!env.STRIPE_SECRET_KEY) {
+    throw new Error(
+      "Stripe no está configurado."
+    );
+  }
+
+  const url =
+    new URL(
+      `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}/line_items`
+    );
+
+  url.searchParams.set(
+    "limit",
+    "100"
+  );
+
+  /*
+   * Necesitamos el Product completo para leer:
+   * metadata.product_id
+   * metadata.product_sku
+   */
+  url.searchParams.append(
+    "expand[]",
+    "data.price.product"
+  );
+
+  const response =
+    await fetch(url.toString(), {
+      method: "GET",
+
+      headers: {
+        Authorization:
+          `Bearer ${env.STRIPE_SECRET_KEY}`
+      }
+    });
+
+  const data =
+    await response.json();
+
+  if (
+    !response.ok ||
+    !Array.isArray(data?.data)
+  ) {
+    console.error(
+      "Error obteniendo line_items de Stripe:",
+      data?.error?.type,
+      data?.error?.message
+    );
+
+    throw new Error(
+      "No se pudieron recuperar los productos de Stripe."
+    );
+  }
+
+  return data.data;
+}
+
+
+function formatStripeAddress(address) {
+  if (!address) {
+    return "";
+  }
+
+  return [
+    address.line1,
+    address.line2,
+    address.city,
+    address.state,
+    address.postal_code,
+    address.country
+  ]
+    .map(value =>
+      String(value || "").trim()
+    )
+    .filter(Boolean)
+    .join(", ");
+}
 
 function parseStripeSignature(header) {
   const parts =
@@ -525,6 +929,7 @@ async function createCheckoutSession(request, env) {
   const { results } = await env.DB.prepare(`
     SELECT
       id,
+      sku,
       name,
       price_cents,
       currency,
@@ -634,6 +1039,16 @@ async function createCheckoutSession(request, env) {
     stripeBody.set(
       `line_items[${index}][price_data][product_data][name]`,
       product.name
+    );
+
+    stripeBody.set(
+        `line_items[${index}][price_data][product_data][metadata][product_id]`,
+       String(product.id)
+    );
+
+    stripeBody.set(
+        `line_items[${index}][price_data][product_data][metadata][product_sku]`,
+        String(product.sku)
     );
 
     stripeBody.set(
