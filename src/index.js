@@ -6,6 +6,8 @@ const IMAGE_TYPES = new Map([
   ["image/webp", "webp"]
 ]);
 
+const STRIPE_CHECKOUT_INTEGRATION = "micte_storefront_v1";
+
 const PRODUCT_SELECT = `
   SELECT
     p.id,
@@ -70,15 +72,15 @@ export default {
       }
 
       /* =====================================================
-        STRIPE WEBHOOK
-        ===================================================== */
+         STRIPE WEBHOOK
+         ===================================================== */
 
-        if (
+      if (
         pathname === "/api/stripe/webhook" &&
         request.method === "POST"
-        ) {
+      ) {
         return await handleStripeWebhook(request, env);
-        }
+      }
 
       /* =====================================================
          STRIPE CHECKOUT
@@ -89,6 +91,13 @@ export default {
         request.method === "POST"
       ) {
         return await createCheckoutSession(request, env);
+      }
+
+      if (
+        pathname === "/api/checkout/session" &&
+        request.method === "GET"
+      ) {
+        return await getCheckoutSessionStatus(url, env);
       }
 
       /* =====================================================
@@ -182,8 +191,7 @@ async function handleStripeWebhook(request, env) {
     );
   }
 
-  const signatureHeader =
-    request.headers.get("Stripe-Signature");
+  const signatureHeader = request.headers.get("Stripe-Signature");
 
   if (!signatureHeader) {
     throw new HttpError(
@@ -197,11 +205,8 @@ async function handleStripeWebhook(request, env) {
    * No usar request.json() antes de verificar la firma.
    * Stripe necesita exactamente el cuerpo original recibido.
    */
-  const rawBody =
-    new Uint8Array(await request.arrayBuffer());
-
-  const signatureData =
-    parseStripeSignature(signatureHeader);
+  const rawBody = new Uint8Array(await request.arrayBuffer());
+  const signatureData = parseStripeSignature(signatureHeader);
 
   if (!signatureData) {
     throw new HttpError(
@@ -210,28 +215,22 @@ async function handleStripeWebhook(request, env) {
     );
   }
 
-  const now =
-    Math.floor(Date.now() / 1000);
-
+  const now = Math.floor(Date.now() / 1000);
   const tolerance = 300; // 5 minutos
 
-  if (
-    Math.abs(now - signatureData.timestamp) >
-    tolerance
-  ) {
+  if (Math.abs(now - signatureData.timestamp) > tolerance) {
     throw new HttpError(
       400,
       "La firma de Stripe ha expirado."
     );
   }
 
-  const validSignature =
-    await verifyStripeWebhookSignature(
-      rawBody,
-      signatureData.timestamp,
-      signatureData.signatures,
-      env.STRIPE_WEBHOOK_SECRET
-    );
+  const validSignature = await verifyStripeWebhookSignature(
+    rawBody,
+    signatureData.timestamp,
+    signatureData.signatures,
+    env.STRIPE_WEBHOOK_SECRET
+  );
 
   if (!validSignature) {
     throw new HttpError(
@@ -243,9 +242,7 @@ async function handleStripeWebhook(request, env) {
   let event;
 
   try {
-    const text =
-      new TextDecoder().decode(rawBody);
-
+    const text = new TextDecoder().decode(rawBody);
     event = JSON.parse(text);
   } catch {
     throw new HttpError(
@@ -254,12 +251,14 @@ async function handleStripeWebhook(request, env) {
     );
   }
 
-    if (event.type === "checkout.session.completed") {
-    const session =
-      event.data?.object;
+  if (event.type === "checkout.session.completed") {
+    const session = event.data?.object;
+    const belongsToMicte =
+      session?.metadata?.integration === STRIPE_CHECKOUT_INTEGRATION;
 
     if (
       session &&
+      belongsToMicte &&
       session.payment_status === "paid"
     ) {
       await savePaidStripeOrder(session, env);
@@ -879,7 +878,6 @@ async function createCheckoutSession(request, env) {
    *   - id
    *   - quantity
    */
-
   const quantities = new Map();
 
   for (const item of body.items) {
@@ -898,8 +896,7 @@ async function createCheckoutSession(request, env) {
       );
     }
 
-    const total =
-      (quantities.get(id) || 0) + quantity;
+    const total = (quantities.get(id) || 0) + quantity;
 
     if (
       !Number.isSafeInteger(total) ||
@@ -916,15 +913,14 @@ async function createCheckoutSession(request, env) {
 
   const ids = [...quantities.keys()];
 
-    if (ids.length > 100) {
+  if (ids.length > 100) {
     throw new HttpError(
-        400,
-        "Hay demasiados productos diferentes en la bolsa."
+      400,
+      "Hay demasiados productos diferentes en la bolsa."
     );
-    }
+  }
 
-  const placeholders =
-    ids.map(() => "?").join(", ");
+  const placeholders = ids.map(() => "?").join(", ");
 
   const { results } = await env.DB.prepare(`
     SELECT
@@ -949,14 +945,13 @@ async function createCheckoutSession(request, env) {
   );
 
   const stripeBody = new URLSearchParams();
-
+  stripeBody.set("mode", "payment");
   stripeBody.set(
-    "mode",
-    "payment"
+    "metadata[integration]",
+    STRIPE_CHECKOUT_INTEGRATION
   );
 
-  const origin =
-    new URL(request.url).origin;
+  const origin = new URL(request.url).origin;
 
   stripeBody.set(
     "success_url",
@@ -1009,8 +1004,7 @@ async function createCheckoutSession(request, env) {
       );
     }
 
-    const priceCents =
-      Number(product.price_cents);
+    const priceCents = Number(product.price_cents);
 
     if (
       !Number.isSafeInteger(priceCents) ||
@@ -1022,9 +1016,8 @@ async function createCheckoutSession(request, env) {
       );
     }
 
-    const currency =
-      String(product.currency || "CAD")
-        .toLowerCase();
+    const currency = String(product.currency || "CAD")
+      .toLowerCase();
 
     stripeBody.set(
       `line_items[${index}][price_data][currency]`,
@@ -1042,13 +1035,13 @@ async function createCheckoutSession(request, env) {
     );
 
     stripeBody.set(
-        `line_items[${index}][price_data][product_data][metadata][product_id]`,
-       String(product.id)
+      `line_items[${index}][price_data][product_data][metadata][product_id]`,
+      String(product.id)
     );
 
     stripeBody.set(
-        `line_items[${index}][price_data][product_data][metadata][product_sku]`,
-        String(product.sku)
+      `line_items[${index}][price_data][product_data][metadata][product_sku]`,
+      String(product.sku)
     );
 
     stripeBody.set(
@@ -1063,21 +1056,15 @@ async function createCheckoutSession(request, env) {
     "https://api.stripe.com/v1/checkout/sessions",
     {
       method: "POST",
-
       headers: {
-        Authorization:
-          `Bearer ${env.STRIPE_SECRET_KEY}`,
-
-        "Content-Type":
-          "application/x-www-form-urlencoded"
+        Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+        "Content-Type": "application/x-www-form-urlencoded"
       },
-
       body: stripeBody
     }
   );
 
-  const stripeData =
-    await stripeResponse.json();
+  const stripeData = await stripeResponse.json();
 
   if (
     !stripeResponse.ok ||
@@ -1101,6 +1088,133 @@ async function createCheckoutSession(request, env) {
     session_id: stripeData.id
   });
 }
+
+/* =========================================================
+   CONFIRMAR CHECKOUT DE STRIPE
+   ========================================================= */
+
+async function getCheckoutSessionStatus(url, env) {
+  const sessionId = String(
+    url.searchParams.get("session_id") || ""
+  ).trim();
+
+  if (
+    !sessionId ||
+    sessionId.length > 255 ||
+    !/^cs_[A-Za-z0-9_]+$/.test(sessionId)
+  ) {
+    throw new HttpError(
+      400,
+      "La sesión de pago no es válida."
+    );
+  }
+
+  const session = await getStripeCheckoutSession(
+    sessionId,
+    env
+  );
+
+  if (
+    session?.metadata?.integration !==
+    STRIPE_CHECKOUT_INTEGRATION
+  ) {
+    throw new HttpError(
+      404,
+      "La sesión de pago no pertenece a Micté."
+    );
+  }
+
+  const paid =
+    session.mode === "payment" &&
+    String(session.currency || "").toLowerCase() === "cad" &&
+    session.status === "complete" &&
+    session.payment_status === "paid";
+
+  if (!paid) {
+    return json({
+      success: true,
+      paid: false,
+      checkout_status: String(session.status || ""),
+      payment_status: String(session.payment_status || "")
+    });
+  }
+
+  /*
+   * El webhook normalmente ya habrá guardado el pedido.
+   * Si la redirección del cliente llega primero, esta llamada
+   * lo guarda también. savePaidStripeOrder es idempotente.
+   */
+  await savePaidStripeOrder(session, env);
+
+  const order = await env.DB.prepare(`
+    SELECT
+      id,
+      payment_status
+    FROM orders
+    WHERE payment_reference = ?
+    LIMIT 1
+  `)
+    .bind(sessionId)
+    .first();
+
+  if (!order || order.payment_status !== "paid") {
+    throw new HttpError(
+      500,
+      "El pago fue confirmado, pero el pedido no pudo verificarse."
+    );
+  }
+
+  return json({
+    success: true,
+    paid: true,
+    order_id: order.id,
+    payment_status: order.payment_status
+  });
+}
+
+async function getStripeCheckoutSession(sessionId, env) {
+  if (!env.STRIPE_SECRET_KEY) {
+    throw new HttpError(
+      500,
+      "Stripe no está configurado."
+    );
+  }
+
+  const endpoint =
+    `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`;
+
+  const response = await fetch(endpoint, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`
+    }
+  });
+
+  const data = await response.json();
+
+  if (response.status === 404) {
+    throw new HttpError(
+      404,
+      "La sesión de pago no existe."
+    );
+  }
+
+  if (!response.ok) {
+    console.error(
+      "Error consultando Checkout Session:",
+      data?.error?.type,
+      data?.error?.message
+    );
+
+    throw new HttpError(
+      502,
+      "No se pudo verificar el pago con Stripe."
+    );
+  }
+
+  return data;
+}
+
 
 /* =========================================================
    PRODUCTOS ADMIN
