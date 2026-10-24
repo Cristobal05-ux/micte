@@ -70,6 +70,17 @@ export default {
       }
 
       /* =====================================================
+        STRIPE WEBHOOK
+        ===================================================== */
+
+        if (
+        pathname === "/api/stripe/webhook" &&
+        request.method === "POST"
+        ) {
+        return await handleStripeWebhook(request, env);
+        }
+
+      /* =====================================================
          STRIPE CHECKOUT
          ===================================================== */
 
@@ -160,6 +171,269 @@ async function getPublicProducts(env) {
 }
 
 /* =========================================================
+   STRIPE WEBHOOK
+   ========================================================= */
+
+async function handleStripeWebhook(request, env) {
+  if (!env.STRIPE_WEBHOOK_SECRET) {
+    throw new HttpError(
+      500,
+      "El webhook de Stripe no está configurado."
+    );
+  }
+
+  const signatureHeader =
+    request.headers.get("Stripe-Signature");
+
+  if (!signatureHeader) {
+    throw new HttpError(
+      400,
+      "Falta la firma de Stripe."
+    );
+  }
+
+  /*
+   * MUY IMPORTANTE:
+   * No usar request.json() antes de verificar la firma.
+   * Stripe necesita exactamente el cuerpo original recibido.
+   */
+  const rawBody =
+    new Uint8Array(await request.arrayBuffer());
+
+  const signatureData =
+    parseStripeSignature(signatureHeader);
+
+  if (!signatureData) {
+    throw new HttpError(
+      400,
+      "La firma de Stripe no es válida."
+    );
+  }
+
+  const now =
+    Math.floor(Date.now() / 1000);
+
+  const tolerance = 300; // 5 minutos
+
+  if (
+    Math.abs(now - signatureData.timestamp) >
+    tolerance
+  ) {
+    throw new HttpError(
+      400,
+      "La firma de Stripe ha expirado."
+    );
+  }
+
+  const validSignature =
+    await verifyStripeWebhookSignature(
+      rawBody,
+      signatureData.timestamp,
+      signatureData.signatures,
+      env.STRIPE_WEBHOOK_SECRET
+    );
+
+  if (!validSignature) {
+    throw new HttpError(
+      400,
+      "La firma de Stripe no coincide."
+    );
+  }
+
+  let event;
+
+  try {
+    const text =
+      new TextDecoder().decode(rawBody);
+
+    event = JSON.parse(text);
+  } catch {
+    throw new HttpError(
+      400,
+      "El evento de Stripe no contiene JSON válido."
+    );
+  }
+
+  if (event.type === "checkout.session.completed") {
+    const session =
+      event.data?.object;
+
+    if (
+      session &&
+      session.payment_status === "paid"
+    ) {
+      console.log(
+        "Pago confirmado por Stripe:",
+        session.id
+      );
+
+      /*
+       * AQUÍ guardaremos después:
+       * - orders
+       * - order_items
+       *
+       * Todavía no lo hacemos.
+       */
+    }
+  }
+
+  return json({
+    received: true
+  });
+}
+
+
+function parseStripeSignature(header) {
+  const parts =
+    String(header).split(",");
+
+  let timestamp = null;
+  const signatures = [];
+
+  for (const part of parts) {
+    const separator =
+      part.indexOf("=");
+
+    if (separator === -1) continue;
+
+    const key =
+      part.slice(0, separator).trim();
+
+    const value =
+      part.slice(separator + 1).trim();
+
+    if (key === "t") {
+      const parsed =
+        Number(value);
+
+      if (
+        Number.isSafeInteger(parsed) &&
+        parsed > 0
+      ) {
+        timestamp = parsed;
+      }
+    }
+
+    if (
+      key === "v1" &&
+      value
+    ) {
+      signatures.push(value);
+    }
+  }
+
+  if (
+    timestamp === null ||
+    signatures.length === 0
+  ) {
+    return null;
+  }
+
+  return {
+    timestamp,
+    signatures
+  };
+}
+
+
+async function verifyStripeWebhookSignature(
+  rawBody,
+  timestamp,
+  signatures,
+  secret
+) {
+  const encoder =
+    new TextEncoder();
+
+  const prefix =
+    encoder.encode(`${timestamp}.`);
+
+  const signedPayload =
+    new Uint8Array(
+      prefix.length + rawBody.length
+    );
+
+  signedPayload.set(prefix, 0);
+
+  signedPayload.set(
+    rawBody,
+    prefix.length
+  );
+
+  const key =
+    await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(secret),
+      {
+        name: "HMAC",
+        hash: "SHA-256"
+      },
+      false,
+      ["sign"]
+    );
+
+  const signatureBuffer =
+    await crypto.subtle.sign(
+      "HMAC",
+      key,
+      signedPayload
+    );
+
+  const expectedSignature =
+    bytesToHex(
+      new Uint8Array(signatureBuffer)
+    );
+
+  return signatures.some(signature =>
+    constantTimeEqual(
+      signature,
+      expectedSignature
+    )
+  );
+}
+
+
+function bytesToHex(bytes) {
+  let result = "";
+
+  for (const byte of bytes) {
+    result +=
+      byte
+        .toString(16)
+        .padStart(2, "0");
+  }
+
+  return result;
+}
+
+
+function constantTimeEqual(a, b) {
+  const left =
+    String(a);
+
+  const right =
+    String(b);
+
+  if (left.length !== right.length) {
+    return false;
+  }
+
+  let difference = 0;
+
+  for (
+    let index = 0;
+    index < left.length;
+    index++
+  ) {
+    difference |=
+      left.charCodeAt(index) ^
+      right.charCodeAt(index);
+  }
+
+  return difference === 0;
+}
+
+/* =========================================================
    CREAR CHECKOUT DE STRIPE
    ========================================================= */
 
@@ -237,6 +511,13 @@ async function createCheckoutSession(request, env) {
   }
 
   const ids = [...quantities.keys()];
+
+    if (ids.length > 100) {
+    throw new HttpError(
+        400,
+        "Hay demasiados productos diferentes en la bolsa."
+    );
+    }
 
   const placeholders =
     ids.map(() => "?").join(", ");
