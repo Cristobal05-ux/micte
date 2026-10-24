@@ -211,6 +211,174 @@ button svg,
   }
 }
 
+/* =========================================================
+   AVISO DE CHECKOUT
+   ========================================================= */
+
+.checkout-aviso {
+  position: relative;
+  margin: 0 0 30px;
+  overflow: hidden;
+
+  border: 1px solid var(--catalogo-linea);
+  border-radius: 8px;
+
+  background: #fffaf3;
+  color: var(--catalogo-tinta);
+
+  box-shadow: 0 10px 30px rgba(48, 37, 31, .08);
+}
+
+.checkout-aviso::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+
+  width: 4px;
+
+  background: var(--catalogo-cobre);
+}
+
+.checkout-aviso-contenido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  padding: 22px 24px 22px 28px;
+}
+
+.checkout-aviso-titulo {
+  margin: 0 0 4px;
+
+  color: var(--catalogo-rojo);
+
+  font:
+    400 clamp(30px, 3vw, 39px) / 1.1
+    var(--catalogo-display);
+}
+
+.checkout-aviso-texto {
+  max-width: 760px;
+  margin: 0;
+
+  color: var(--catalogo-muted);
+
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.checkout-aviso-cerrar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+
+  width: 38px;
+  height: 38px;
+  padding: 0;
+
+  border: 1px solid var(--catalogo-linea);
+  border-radius: 50%;
+
+  background: transparent;
+  color: var(--catalogo-rojo);
+
+  font-size: 23px;
+  font-weight: 300;
+  line-height: 1;
+
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease;
+}
+
+
+/* Compra confirmada */
+
+.checkout-aviso--success::before {
+  background: #53604b;
+}
+
+
+/* Información */
+
+.checkout-aviso--info::before {
+  background: var(--catalogo-cobre);
+}
+
+
+/* Verificando pago */
+
+.checkout-aviso--loading::before {
+  background: var(--catalogo-rojo);
+}
+
+
+/* Pago pendiente */
+
+.checkout-aviso--warning::before {
+  background: #a16c32;
+}
+
+
+/* Error de verificación */
+
+.checkout-aviso--error {
+  border-color: rgba(124, 48, 37, .28);
+}
+
+.checkout-aviso--error::before {
+  background: #7c3025;
+}
+
+.checkout-aviso--error .checkout-aviso-titulo {
+  color: #7c3025;
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+  .checkout-aviso-cerrar:hover {
+    background: var(--catalogo-rojo);
+    color: var(--catalogo-crema);
+    border-color: var(--catalogo-rojo);
+  }
+}
+
+
+@media (max-width: 760px) {
+  .checkout-aviso {
+    margin-bottom: 24px;
+  }
+
+  .checkout-aviso-contenido {
+    align-items: flex-start;
+    gap: 14px;
+
+    padding:
+      18px
+      16px
+      18px
+      20px;
+  }
+
+  .checkout-aviso-titulo {
+    font-size: 31px;
+  }
+
+  .checkout-aviso-texto {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .checkout-aviso-cerrar {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+
+    font-size: 20px;
+  }
+}
 
 /* =========================================================
    BANNER

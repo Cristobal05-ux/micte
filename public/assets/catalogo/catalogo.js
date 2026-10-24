@@ -8,6 +8,8 @@
   const FUENTE_PRODUCTOS = "/api/products";
   const IMAGEN_RESPALDO = "./assets/catalogo/recursos/catrina-muestra.webp";
   const PRODUCTOS_POR_PAGINA = 16;
+  const CLAVE_BOLSA = "micte.bolsa.v1";
+  const CLAVE_AVISO_CHECKOUT = "micte.checkout.aviso.v1";
   const $ = selector => document.querySelector(selector);
   const lista = $("#productos");
   const plantilla = $("#producto-template");
@@ -52,6 +54,206 @@
   let ultimoBoton = null;
   let paginaActual = 1;
   let totalPaginas = 0;
+
+  /* =========================================================
+     REGRESO DESDE STRIPE CHECKOUT
+     ========================================================= */
+
+  function crearAvisoCheckout(tipo, titulo, mensaje) {
+    const anterior = document.querySelector(".checkout-aviso");
+    anterior?.remove();
+
+    const aviso = document.createElement("section");
+    aviso.className = `checkout-aviso checkout-aviso--${tipo}`;
+    aviso.setAttribute("role", tipo === "error" ? "alert" : "status");
+    aviso.setAttribute("aria-live", tipo === "error" ? "assertive" : "polite");
+
+    const contenido = document.createElement("div");
+    contenido.className = "checkout-aviso-contenido";
+
+    const texto = document.createElement("div");
+
+    const encabezado = document.createElement("p");
+    encabezado.className = "checkout-aviso-titulo";
+    encabezado.textContent = titulo;
+
+    const descripcion = document.createElement("p");
+    descripcion.className = "checkout-aviso-texto";
+    descripcion.textContent = mensaje;
+
+    const cerrar = document.createElement("button");
+    cerrar.className = "checkout-aviso-cerrar";
+    cerrar.type = "button";
+    cerrar.setAttribute("aria-label", "Cerrar aviso");
+    cerrar.textContent = "×";
+    cerrar.addEventListener("click", () => aviso.remove());
+
+    texto.append(encabezado, descripcion);
+    contenido.append(texto, cerrar);
+    aviso.append(contenido);
+
+    const destino = document.querySelector("#coleccion") || document.body;
+    destino.prepend(aviso);
+
+    return aviso;
+  }
+
+  function limpiarParametrosCheckout() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("checkout");
+    url.searchParams.delete("session_id");
+    window.history.replaceState(null, "", url.href);
+  }
+
+  function guardarAvisoCompraExitosa() {
+    try {
+      sessionStorage.setItem(
+        CLAVE_AVISO_CHECKOUT,
+        JSON.stringify({
+          tipo: "success",
+          titulo: "Compra realizada con éxito",
+          mensaje: "Gracias por elegir una pieza Micté. Tu pago fue confirmado y tu pedido quedó registrado."
+        })
+      );
+    } catch {
+      // El mensaje es complementario; la confirmación del pago no depende de sessionStorage.
+    }
+  }
+
+  function mostrarAvisoGuardado() {
+    let aviso = null;
+
+    try {
+      const guardado = sessionStorage.getItem(CLAVE_AVISO_CHECKOUT);
+      sessionStorage.removeItem(CLAVE_AVISO_CHECKOUT);
+
+      if (guardado) {
+        aviso = JSON.parse(guardado);
+      }
+    } catch {
+      return;
+    }
+
+    if (
+      aviso &&
+      typeof aviso.titulo === "string" &&
+      typeof aviso.mensaje === "string"
+    ) {
+      crearAvisoCheckout(
+        aviso.tipo === "success" ? "success" : "info",
+        aviso.titulo,
+        aviso.mensaje
+      );
+    }
+  }
+
+  function vaciarBolsaConfirmada() {
+    try {
+      localStorage.removeItem(CLAVE_BOLSA);
+    } catch {
+      // El servidor ya confirmó el pago. Si localStorage falla, la compra sigue siendo válida.
+    }
+  }
+
+  function recargarSinParametrosCheckout() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("checkout");
+    url.searchParams.delete("session_id");
+    window.location.replace(url.href);
+  }
+
+  async function procesarRetornoCheckout() {
+    mostrarAvisoGuardado();
+
+    const url = new URL(window.location.href);
+    const estadoCheckout = url.searchParams.get("checkout");
+
+    if (!estadoCheckout) return;
+
+    if (estadoCheckout === "cancelled") {
+      limpiarParametrosCheckout();
+      crearAvisoCheckout(
+        "info",
+        "Pago no completado",
+        "No se realizó ningún cargo. Tu selección permanece en la bolsa para que puedas continuar cuando quieras."
+      );
+      return;
+    }
+
+    const sessionId = String(url.searchParams.get("session_id") || "").trim();
+
+    if (estadoCheckout !== "success" || !sessionId) {
+      limpiarParametrosCheckout();
+      return;
+    }
+
+    const aviso = crearAvisoCheckout(
+      "loading",
+      "Confirmando tu compra…",
+      "Estamos verificando el pago de forma segura con Stripe."
+    );
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const respuesta = await fetch(
+        `/api/checkout/session?session_id=${encodeURIComponent(sessionId)}`,
+        {
+          method: "GET",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal: controller.signal
+        }
+      );
+
+      let datos;
+
+      try {
+        datos = await respuesta.json();
+      } catch {
+        throw new Error("El servidor devolvió una respuesta de pago inválida.");
+      }
+
+      if (!respuesta.ok || datos?.success !== true) {
+        throw new Error(datos?.error || "No se pudo verificar el pago.");
+      }
+
+      if (datos.paid !== true) {
+        aviso.remove();
+        crearAvisoCheckout(
+          "warning",
+          "Pago pendiente de confirmación",
+          "Stripe todavía no confirma el pago. Tu bolsa se conserva y puedes recargar esta página para volver a verificarlo."
+        );
+        return;
+      }
+
+      vaciarBolsaConfirmada();
+      guardarAvisoCompraExitosa();
+      recargarSinParametrosCheckout();
+
+    } catch (error) {
+      aviso.remove();
+
+      const mensaje = error?.name === "AbortError"
+        ? "La verificación tardó demasiado. Tu bolsa se conserva; recarga esta página para intentarlo nuevamente."
+        : "No pudimos confirmar el pago en este momento. Tu bolsa se conserva; recarga esta página para volver a verificarlo.";
+
+      crearAvisoCheckout(
+        "error",
+        "No pudimos verificar tu compra",
+        mensaje
+      );
+
+      console.error(
+        "No se pudo verificar el Checkout de Stripe:",
+        error
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   const normalizar = texto => String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").trim();
   const precio = producto => formatoPrecio.format(producto.precioCentavos / 100);
@@ -763,5 +965,6 @@
     }
   });
 
+  procesarRetornoCheckout();
   cargarCatalogo();
 })();
