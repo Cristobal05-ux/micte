@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#4d1411">
   <title>La colección — Micté</title>
   <!-- Página independiente: no carga los estilos ni las animaciones del inicio. -->
-  <link rel="stylesheet" href="./assets/catalogo/catalogo.css?v=20261023-1">
+  <link rel="stylesheet" href="./assets/catalogo/catalogo.css?v=20261023-2">
   <link rel="stylesheet" href="./assets/bolsa/bolsa.css?v=1">
 
   <script src="./assets/bolsa/bolsa-core.js?v=1" defer></script>
   <script src="./assets/bolsa/bolsa.js?v=1" defer></script>
-  <script src="./assets/catalogo/catalogo.js?v=20261021-6" defer></script>
+  <script src="./assets/catalogo/catalogo.js?v=20261023-2" defer></script>
   <link
     rel="stylesheet"
     href="./assets/carga-micte/carga-micte.css?v=1"
@@ -169,22 +169,147 @@
     </article>
   </template>
 
-  <dialog class="pieza-dialogo" aria-labelledby="detalle-nombre">
-    <button class="detalle-cerrar" type="button" aria-label="Cerrar vista rápida">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  <dialog
+    class="pieza-dialogo"
+    aria-labelledby="detalle-nombre"
+  >
+    <button
+      class="detalle-cerrar"
+      type="button"
+      aria-label="Cerrar vista rápida"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </svg>
     </button>
+
     <div class="detalle-grid">
-      <div class="detalle-foto"><img id="detalle-imagen" alt="" width="640" height="800"></div>
+
+      <div class="detalle-foto">
+        <button
+          class="detalle-ampliar"
+          type="button"
+          aria-label="Ampliar imagen"
+        >
+          <img
+            id="detalle-imagen"
+            alt=""
+            width="640"
+            height="800"
+          >
+
+          <span
+            class="detalle-ampliar-indicador"
+            aria-hidden="true"
+          >
+            Ver de cerca
+          </span>
+        </button>
+      </div>
+
       <div class="detalle-info">
-        <p class="sobrelinea">Una pieza, una historia</p>
+
+        <p class="sobrelinea">
+          Una pieza, una historia
+        </p>
+
         <h2 id="detalle-nombre"></h2>
-        <p id="detalle-disponibilidad" class="detalle-disponibilidad"></p>
-        <p id="detalle-precio" class="detalle-precio"></p>
+
+        <p
+          id="detalle-disponibilidad"
+          class="detalle-disponibilidad"
+        ></p>
+
+        <p
+          id="detalle-precio"
+          class="detalle-precio"
+        ></p>
+
         <p id="detalle-descripcion"></p>
-        <p class="detalle-origen">Capula, Michoacán · Envíos a Canadá</p>
-        <button class="boton-solido" type="button" data-seguir>Seguir explorando</button>
+
+        <dl
+          class="detalle-ficha"
+          aria-label="Características de la pieza"
+        >
+
+          <div
+            class="detalle-ficha-item"
+            id="detalle-material-fila"
+            hidden
+          >
+            <dt>Material</dt>
+            <dd id="detalle-material"></dd>
+          </div>
+
+          <div
+            class="detalle-ficha-item"
+            id="detalle-dimensiones-fila"
+            hidden
+          >
+            <dt>Dimensiones</dt>
+            <dd id="detalle-dimensiones"></dd>
+          </div>
+
+          <div
+            class="detalle-ficha-item"
+            id="detalle-peso-fila"
+            hidden
+          >
+            <dt>Peso</dt>
+            <dd id="detalle-peso"></dd>
+          </div>
+
+          <div
+            class="detalle-ficha-item"
+            id="detalle-elaboracion-fila"
+            hidden
+          >
+            <dt>Elaboración</dt>
+            <dd id="detalle-elaboracion"></dd>
+          </div>
+
+        </dl>
+
+        <div class="detalle-origen">
+          <span>Origen</span>
+          <strong>Capula, Michoacán</strong>
+          <small>Envíos a Canadá</small>
+        </div>
+
+        <button
+          class="boton-solido"
+          type="button"
+          data-seguir
+        >
+          Seguir explorando
+        </button>
+
       </div>
     </div>
   </dialog>
+
+
+  <dialog
+    class="imagen-dialogo"
+    aria-label="Vista ampliada de la pieza"
+  >
+    <button
+      class="imagen-ampliada-cerrar"
+      type="button"
+      aria-label="Cerrar imagen ampliada"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </svg>
+    </button>
+
+    <div class="imagen-ampliada-contenido">
+      <img
+        id="imagen-ampliada"
+        alt=""
+      >
+    </div>
+  </dialog>
+
 </body>
 </html>

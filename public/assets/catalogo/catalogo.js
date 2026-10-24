@@ -19,7 +19,7 @@
   const paginaSiguiente = $("[data-pagina-siguiente]");
   const dialogo = $(".pieza-dialogo");
   const reducirMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
-
+  
   // Repite la entrada únicamente al volver a entrar en pantalla.
   const observadorProductos = "IntersectionObserver" in window
     ? new IntersectionObserver(entries => {
@@ -56,6 +56,60 @@
   const normalizar = texto => String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").trim();
   const precio = producto => formatoPrecio.format(producto.precioCentavos / 100);
   const estado = producto => producto.disponibilidad === "disponible" ? "Disponible" : "Agotada";
+  const numeroOpcional = valor => {
+    if (valor === null || valor === undefined || valor === "") {
+      return null;
+    }
+
+    const numero = Number(valor);
+
+    return Number.isFinite(numero)
+      ? numero
+      : null;
+  };
+
+  const numeroVisible = valor =>
+    new Intl.NumberFormat("es-MX", {
+      maximumFractionDigits: 2
+    }).format(valor);
+
+  function obtenerDimensiones(producto) {
+    const partes = [];
+
+    if (producto.altoCm !== null) {
+      partes.push(`Alto ${numeroVisible(producto.altoCm)} cm`);
+    }
+
+    if (producto.anchoCm !== null) {
+      partes.push(`Ancho ${numeroVisible(producto.anchoCm)} cm`);
+    }
+
+    if (producto.profundidadCm !== null) {
+      partes.push(
+        `Prof. ${numeroVisible(producto.profundidadCm)} cm`
+      );
+    }
+
+    return partes.join(" · ");
+  }
+
+  function mostrarDato(filaSelector, valorSelector, valor) {
+    const fila = $(filaSelector);
+    const destino = $(valorSelector);
+
+    if (!fila || !destino) return;
+
+    const texto =
+      valor === null || valor === undefined
+        ? ""
+        : String(valor).trim();
+
+    fila.hidden = !texto;
+
+    if (texto) {
+      destino.textContent = texto;
+    }
+  }
   const rutaSegura = ruta => {
     if (typeof ruta !== "string" || !ruta.trim()) return "";
     try {
@@ -179,13 +233,63 @@
 
   function abrirDetalle(producto, boton) {
     ultimoBoton = boton;
-    $("#detalle-nombre").textContent = producto.nombre;
-    $("#detalle-precio").textContent = precio(producto);
-    $("#detalle-disponibilidad").textContent = estado(producto);
-    $("#detalle-descripcion").textContent = producto.descripcion || "";
-    cargarFoto($("#detalle-imagen"), producto, $(".detalle-foto"));
+
+    $("#detalle-nombre").textContent =
+      producto.nombre;
+
+    $("#detalle-precio").textContent =
+      precio(producto);
+
+    $("#detalle-disponibilidad").textContent =
+      estado(producto);
+
+    $("#detalle-descripcion").textContent =
+      producto.descripcion || "";
+
+    mostrarDato(
+      "#detalle-material-fila",
+      "#detalle-material",
+      producto.material
+    );
+
+    mostrarDato(
+      "#detalle-dimensiones-fila",
+      "#detalle-dimensiones",
+      obtenerDimensiones(producto)
+    );
+
+    mostrarDato(
+      "#detalle-peso-fila",
+      "#detalle-peso",
+      producto.pesoKg !== null
+        ? `${numeroVisible(producto.pesoKg)} kg`
+        : ""
+    );
+
+    mostrarDato(
+      "#detalle-elaboracion-fila",
+      "#detalle-elaboracion",
+      producto.tiempoElaboracion
+    );
+
+    const imagen = $("#detalle-imagen");
+
+    cargarFoto(
+      imagen,
+      producto,
+      $(".detalle-foto")
+    );
+
+    $(".detalle-ampliar").setAttribute(
+      "aria-label",
+      `Ampliar imagen de ${producto.nombre}`
+    );
+
     dialogo.showModal();
-    document.body.classList.add("dialogo-abierto");
+
+    document.body.classList.add(
+      "dialogo-abierto"
+    );
   }
 
   lista.addEventListener("click", event => {
@@ -216,6 +320,10 @@
 
   async function cerrarDetalle() {
     if (!dialogo.open || cerrandoDetalle) return;
+    
+    if ($(".imagen-dialogo")?.open) {
+      $(".imagen-dialogo").close();
+    }
     cerrandoDetalle = true;
 
     if (!reducirMovimiento.matches) {
@@ -237,6 +345,76 @@
 
   $(".detalle-cerrar").addEventListener("click", cerrarDetalle);
   $("[data-seguir]").addEventListener("click", cerrarDetalle);
+
+  const dialogoImagen = $(".imagen-dialogo");
+  const imagenAmpliada = $("#imagen-ampliada");
+  const botonAmpliar = $(".detalle-ampliar");
+
+  function abrirImagenAmpliada() {
+    const imagenDetalle = $("#detalle-imagen");
+
+    if (
+      imagenDetalle.hidden ||
+      !imagenDetalle.src
+    ) {
+      return;
+    }
+
+    imagenAmpliada.src =
+      imagenDetalle.currentSrc ||
+      imagenDetalle.src;
+
+    imagenAmpliada.alt =
+      imagenDetalle.alt;
+
+    dialogoImagen.showModal();
+  }
+
+  function cerrarImagenAmpliada() {
+    if (dialogoImagen.open) {
+      dialogoImagen.close();
+    }
+  }
+
+  botonAmpliar.addEventListener(
+    "click",
+    abrirImagenAmpliada
+  );
+
+  $(".imagen-ampliada-cerrar")
+    .addEventListener(
+      "click",
+      cerrarImagenAmpliada
+    );
+
+  dialogoImagen.addEventListener(
+    "cancel",
+    event => {
+      event.preventDefault();
+      cerrarImagenAmpliada();
+    }
+  );
+
+  dialogoImagen.addEventListener(
+    "click",
+    event => {
+      const rect =
+        dialogoImagen.getBoundingClientRect();
+
+      const fuera =
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom;
+
+      if (
+        event.target === dialogoImagen &&
+        fuera
+      ) {
+        cerrarImagenAmpliada();
+      }
+    }
+  );
 
   dialogo.addEventListener("cancel", event => {
     event.preventDefault();
@@ -415,13 +593,26 @@
       const productosD1 = respuestaAPI.products.map(p => ({
         id: p.id,
         stock: p.stock,
+
         nombre: p.name,
+        descripcion: p.description || "",
+
         imagen: p.image_url || "",
         imagenAlt: p.alt_text || p.name,
         posicionImagen: "center",
-        disponibilidad: p.stock > 0 ? "disponible" : "agotada",
+
+        disponibilidad:
+          p.stock > 0 ? "disponible" : "agotada",
+
         precioCentavos: p.price_cents,
-        descripcion: p.description || ""
+
+        material: p.material || "",
+        tiempoElaboracion: p.crafting_time || "",
+
+        pesoKg: numeroOpcional(p.weight_kg),
+        altoCm: numeroOpcional(p.height_cm),
+        anchoCm: numeroOpcional(p.width_cm),
+        profundidadCm: numeroOpcional(p.depth_cm)
       }));
 
       const datos = validarDatos({
@@ -510,6 +701,26 @@
       producto.nombre = actual.name;
       producto.imagen = actual.image_url || "";
       producto.descripcion = actual.description || "";
+      producto.imagenAlt =
+        actual.alt_text || actual.name;
+
+      producto.material =
+        actual.material || "";
+
+      producto.tiempoElaboracion =
+        actual.crafting_time || "";
+
+      producto.pesoKg =
+        numeroOpcional(actual.weight_kg);
+
+      producto.altoCm =
+        numeroOpcional(actual.height_cm);
+
+      producto.anchoCm =
+        numeroOpcional(actual.width_cm);
+
+      producto.profundidadCm =
+        numeroOpcional(actual.depth_cm);
     }
 
     for (const tarjeta of lista.querySelectorAll(".producto")) {
