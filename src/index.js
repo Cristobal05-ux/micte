@@ -55,7 +55,7 @@ export default {
         pathname.startsWith("/media/") &&
         request.method === "GET"
       ) {
-        return serveImage(pathname, env);
+        return await serveImage(pathname, env);
       }
 
       /* =====================================================
@@ -66,19 +66,19 @@ export default {
         pathname === "/api/products" &&
         request.method === "GET"
       ) {
-        return getPublicProducts(env);
+        return await getPublicProducts(env);
       }
 
       /* =====================================================
-        STRIPE CHECKOUT
-        ===================================================== */
+         STRIPE CHECKOUT
+         ===================================================== */
 
-        if (
+      if (
         pathname === "/api/checkout" &&
         request.method === "POST"
-        ) {
-        return createCheckoutSession(request, env);
-        }
+      ) {
+        return await createCheckoutSession(request, env);
+      }
 
       /* =====================================================
          API ADMIN - LISTAR / CREAR
@@ -86,11 +86,11 @@ export default {
 
       if (pathname === "/admin/api/products") {
         if (request.method === "GET") {
-          return getAdminProducts(env);
+          return await getAdminProducts(env);
         }
 
         if (request.method === "POST") {
-          return createProduct(request, env);
+          return await createProduct(request, env);
         }
 
         return json(
@@ -114,11 +114,11 @@ export default {
         const productId = decodeURIComponent(productMatch[1]);
 
         if (request.method === "PUT") {
-          return updateProduct(request, env, productId);
+          return await updateProduct(request, env, productId);
         }
 
         if (request.method === "DELETE") {
-          return deleteProduct(env, productId);
+          return await deleteProduct(env, productId);
         }
 
         return json(
@@ -134,7 +134,8 @@ export default {
          ARCHIVOS ESTÁTICOS
          ===================================================== */
 
-      return env.ASSETS.fetch(request);
+      return await env.ASSETS.fetch(request);
+
     } catch (error) {
       return handleError(error);
     }
