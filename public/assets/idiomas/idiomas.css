@@ -51,3 +51,58 @@
   .catalogo-nav .volver { max-width: 80px; }
   .catalogo-tools .micte-idioma select { width: 88px; font-size: 10px; }
 }
+
+/* Selector integrado al menú */
+.micte-idioma > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.micte-idioma select {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-family: var(--font-body, "Montserrat", sans-serif);
+  cursor: pointer;
+  transition: color 300ms ease;
+}
+
+.primary-nav .micte-idioma {
+  padding: 0;
+}
+
+.primary-nav .micte-idioma select {
+  font-size: clamp(16px, 1.2vw, 24px);
+}
+
+@media (hover: hover) {
+  .micte-idioma select:hover {
+    color: #e8b261;
+  }
+}
+
+.micte-idioma select:focus-visible {
+  outline: 1px solid #e8b261;
+  outline-offset: 5px;
+}
+
+@media (max-width: 1100px) {
+  .primary-nav .micte-idioma select {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .primary-nav .micte-idioma select {
+    font-size: 17px;
+  }
+}
