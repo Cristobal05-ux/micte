@@ -70,6 +70,17 @@ export default {
       }
 
       /* =====================================================
+        STRIPE CHECKOUT
+        ===================================================== */
+
+        if (
+        pathname === "/api/checkout" &&
+        request.method === "POST"
+        ) {
+        return createCheckoutSession(request, env);
+        }
+
+      /* =====================================================
          API ADMIN - LISTAR / CREAR
          ===================================================== */
 
@@ -144,6 +155,253 @@ async function getPublicProducts(env) {
   return json({
     success: true,
     products: results
+  });
+}
+
+/* =========================================================
+   CREAR CHECKOUT DE STRIPE
+   ========================================================= */
+
+async function createCheckoutSession(request, env) {
+  if (!env.STRIPE_SECRET_KEY) {
+    throw new HttpError(
+      500,
+      "Stripe no está configurado."
+    );
+  }
+
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    throw new HttpError(
+      400,
+      "La solicitud de pago no es válida."
+    );
+  }
+
+  if (
+    !body ||
+    !Array.isArray(body.items) ||
+    body.items.length === 0
+  ) {
+    throw new HttpError(
+      400,
+      "La bolsa está vacía."
+    );
+  }
+
+  /*
+   * Nunca confiamos en precio, nombre o disponibilidad
+   * enviados por el navegador.
+   *
+   * Del cliente solamente aceptamos:
+   *   - id
+   *   - quantity
+   */
+
+  const quantities = new Map();
+
+  for (const item of body.items) {
+    const id = String(item?.id ?? "").trim();
+    const quantity = Number(item?.quantity);
+
+    if (
+      !id ||
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 1000000
+    ) {
+      throw new HttpError(
+        400,
+        "Uno de los productos de la bolsa no es válido."
+      );
+    }
+
+    const total =
+      (quantities.get(id) || 0) + quantity;
+
+    if (
+      !Number.isSafeInteger(total) ||
+      total > 1000000
+    ) {
+      throw new HttpError(
+        400,
+        "La cantidad solicitada no es válida."
+      );
+    }
+
+    quantities.set(id, total);
+  }
+
+  const ids = [...quantities.keys()];
+
+  const placeholders =
+    ids.map(() => "?").join(", ");
+
+  const { results } = await env.DB.prepare(`
+    SELECT
+      id,
+      name,
+      price_cents,
+      currency,
+      stock,
+      is_active
+    FROM products
+    WHERE id IN (${placeholders})
+  `)
+    .bind(...ids)
+    .all();
+
+  const products = new Map(
+    results.map(product => [
+      String(product.id),
+      product
+    ])
+  );
+
+  const stripeBody = new URLSearchParams();
+
+  stripeBody.set(
+    "mode",
+    "payment"
+  );
+
+  const origin =
+    new URL(request.url).origin;
+
+  stripeBody.set(
+    "success_url",
+    `${origin}/catalogo.html?checkout=success&session_id={CHECKOUT_SESSION_ID}`
+  );
+
+  stripeBody.set(
+    "cancel_url",
+    `${origin}/catalogo.html?checkout=cancelled`
+  );
+
+  /*
+   * Por ahora Micté enviará a Canadá.
+   */
+  stripeBody.set(
+    "shipping_address_collection[allowed_countries][0]",
+    "CA"
+  );
+
+  stripeBody.set(
+    "billing_address_collection",
+    "required"
+  );
+
+  stripeBody.set(
+    "phone_number_collection[enabled]",
+    "true"
+  );
+
+  let index = 0;
+
+  for (const id of ids) {
+    const product = products.get(id);
+    const quantity = quantities.get(id);
+
+    if (!product) {
+      throw new HttpError(
+        400,
+        "Uno de los productos ya no existe."
+      );
+    }
+
+    if (
+      Number(product.is_active) !== 1 ||
+      Number(product.stock) <= 0
+    ) {
+      throw new HttpError(
+        400,
+        `${product.name} ya no está disponible.`
+      );
+    }
+
+    const priceCents =
+      Number(product.price_cents);
+
+    if (
+      !Number.isSafeInteger(priceCents) ||
+      priceCents < 0
+    ) {
+      throw new HttpError(
+        500,
+        "Uno de los productos tiene un precio inválido."
+      );
+    }
+
+    const currency =
+      String(product.currency || "CAD")
+        .toLowerCase();
+
+    stripeBody.set(
+      `line_items[${index}][price_data][currency]`,
+      currency
+    );
+
+    stripeBody.set(
+      `line_items[${index}][price_data][unit_amount]`,
+      String(priceCents)
+    );
+
+    stripeBody.set(
+      `line_items[${index}][price_data][product_data][name]`,
+      product.name
+    );
+
+    stripeBody.set(
+      `line_items[${index}][quantity]`,
+      String(quantity)
+    );
+
+    index++;
+  }
+
+  const stripeResponse = await fetch(
+    "https://api.stripe.com/v1/checkout/sessions",
+    {
+      method: "POST",
+
+      headers: {
+        Authorization:
+          `Bearer ${env.STRIPE_SECRET_KEY}`,
+
+        "Content-Type":
+          "application/x-www-form-urlencoded"
+      },
+
+      body: stripeBody
+    }
+  );
+
+  const stripeData =
+    await stripeResponse.json();
+
+  if (
+    !stripeResponse.ok ||
+    !stripeData.url
+  ) {
+    console.error(
+      "Error creando Checkout Session:",
+      stripeData?.error?.type,
+      stripeData?.error?.message
+    );
+
+    throw new HttpError(
+      502,
+      "No se pudo iniciar el pago."
+    );
+  }
+
+  return json({
+    success: true,
+    checkout_url: stripeData.url,
+    session_id: stripeData.id
   });
 }
 
