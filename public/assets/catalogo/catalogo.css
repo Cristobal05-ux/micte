@@ -1148,7 +1148,7 @@ button svg,
    ========================================================= */
 
 .pieza-dialogo {
-  width: min(980px, calc(100% - 32px));
+  width: min(1160px, calc(100% - 32px));
   max-height: 90svh;
 
   padding: 0;
@@ -1164,8 +1164,8 @@ button svg,
 
 .pieza-dialogo::backdrop {
   background: #160d0acc;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .detalle-cerrar {
@@ -1197,8 +1197,8 @@ button svg,
 .detalle-grid {
   display: grid;
   grid-template-columns:
-    minmax(0, .95fr)
-    minmax(0, 1.05fr);
+    minmax(0, 1.15fr)
+    minmax(0, .95fr);
 
   clear: none;
   min-height: 580px;
@@ -1276,9 +1276,6 @@ button svg,
   border-radius: 40px;
 
   background: rgba(37, 28, 23, .76);
-
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 
   color: #f5eddb;
 
@@ -1486,9 +1483,8 @@ body.dialogo-abierto {
 
 .imagen-dialogo::backdrop {
   background: rgba(10, 6, 5, .94);
-
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .imagen-ampliada-contenido {
@@ -1663,15 +1659,14 @@ body.dialogo-abierto {
   }
 
   .detalle-ampliar {
-    min-height: 0;
-  }
+      min-height: 0;
+    }
 
-  .detalle-ampliar img {
+    .detalle-ampliar img {
     width: 100%;
-    height: 42svh;
+    height: min(84svh, 580px);
     min-height: 0;
-    max-height: 420px;
-
+    max-height: 580px;
     object-fit: contain;
   }
 
@@ -2013,5 +2008,71 @@ html {
   .imagen-dialogo[open],
   .imagen-dialogo[open]::backdrop {
     animation: none !important;
+  }
+}
+
+/* =====================================================
+   FICHA DE PRODUCTO — IMAGEN SIN RECORTES
+   Móviles y ventanas reducidas de PC
+   ===================================================== */
+
+@media (max-width: 760px) {
+
+  .detalle-foto {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    background: #2d2b22;
+  }
+
+  .detalle-ampliar {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    background: transparent;
+  }
+
+  .detalle-ampliar img {
+    display: block;
+    width: 100%;
+    height: auto;
+
+    min-height: 0;
+    max-height: none;
+
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
+/* =====================================================
+   BARRA DE NAVEGACIÓN FIJA — CATÁLOGO MICTÉ
+   ===================================================== */
+
+.catalogo-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(244, 239, 230, .94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(214, 203, 187, .75);
+  box-shadow: 0 5px 18px rgba(48, 37, 31, .06);
+}
+
+/* Reducir logo únicamente en la navegación del catálogo */
+.catalogo-nav .marca-nav img {
+  width: 92px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* Logo más compacto en celulares */
+@media (max-width: 760px) {
+  .catalogo-nav .marca-nav img {
+    width: 80px;
+    height: 35px;
   }
 }

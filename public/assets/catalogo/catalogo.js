@@ -519,6 +519,17 @@
       );
     }
   });
+
+  // Abrir la ficha de un producto desde la bolsa.
+  document.addEventListener("micte:abrir-detalle", event => {
+    const id = String(event.detail?.id || "");
+    const producto = porId.get(id);
+
+    if (!producto || dialogo.open) return;
+
+    abrirDetalle(producto, null);
+  });
+
   let cerrandoDetalle = false;
 
   async function cerrarDetalle() {

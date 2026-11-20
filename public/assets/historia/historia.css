@@ -177,7 +177,11 @@ main:focus{outline:none}
 .nh-footer-top a:hover{text-decoration:underline;text-underline-offset:5px}
 .nh-footer-brand{text-align:center;padding:34px 0 32px}
 .nh-footer-brand>a{font:400 108px/1 var(--nh-display);display:inline-grid;place-items:center}
-.nh-footer-brand img{width:200px;height:100px;object-fit:contain}
+.nh-footer-brand img {
+  width: clamp(130px, 16vw, 170px);
+  height: auto;
+  object-fit: contain;
+}
 .nh-footer-brand>p{font-size:8px;letter-spacing:.13em;color:#d6d0be;margin-top:8px}
 .nh-footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 0;border-top:1px solid #f5eddb30;color:#d6d0be;font-size:9px}
 .nh-footer-bottom small{font-size:inherit}.nh-footer-bottom a:hover{color:white}
@@ -289,4 +293,90 @@ img.nh-art-flower {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* Ajuste de separación del título principal */
+.nh-hero h1 {
+  line-height: .60;
+}
+
+.nh-hero h1 .nh-title-mask + .nh-title-mask {
+  margin-top: -.05em;
+}
+
+/* Separación compacta de títulos con Imperial Script */
+.nh-origin-heading h2,
+.nh-craft h2,
+.nh-essence-copy h2,
+.nh-care h2,
+.nh-care-note blockquote,
+.nh-finale h2 {
+  line-height: .85;
+}
+
+/* =====================================================
+   NUESTRA HISTORIA — AJUSTE GENERAL DE TÍTULOS IMPERIAL
+   ===================================================== */
+
+/* TÍTULOS IMPERIAL — TAMAÑOS REDUCIDOS */
+
+.nh-hero h1 {
+  font-size: clamp(64px, 6vw, 94px);
+}
+
+.nh-origin-heading h2 {
+  font-size: clamp(54px, 5.4vw, 78px);
+}
+
+.nh-craft h2 {
+  font-size: clamp(56px, 5.6vw, 80px);
+}
+
+.nh-essence-copy h2 {
+  font-size: clamp(48px, 4.8vw, 68px);
+}
+
+.nh-care h2 {
+  font-size: clamp(48px, 4.7vw, 68px);
+}
+
+/* =====================================================
+   AJUSTES PARA MÓVILES
+   ===================================================== */
+
+@media (max-width: 720px) {
+
+  .nh-hero h1 {
+    font-size: clamp(58px, 11vw, 82px);
+  }
+
+  .nh-origin-heading h2 {
+    font-size: 54px;
+  }
+
+  .nh-craft h2 {
+    font-size: 56px;
+  }
+
+  .nh-essence-copy h2 {
+    font-size: 52px;
+  }
+
+  .nh-care h2 {
+    font-size: 52px;
+  }
+}
+
+/* Celulares compactos */
+@media (max-width: 360px) {
+  .nh-hero h1 {
+    font-size: 58px;
+  }
+
+  .nh-origin-heading h2,
+  .nh-craft h2,
+  .nh-essence-copy h2,
+  .nh-care h2 {
+    font-size: 50px;
+  }
 }

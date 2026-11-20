@@ -150,14 +150,14 @@
     function drawing() {
       const wing = `
         <path d="M59 42C49 25 28 5 13 4C4 4 8 28 14 43C21 57 39 60 59 53Z" fill="#1b1713"/>
-        <path d="M55 42C43 25 27 11 16 10C13 11 15 29 21 40C28 48 40 52 55 49Z" fill="#e58928"/>
-        <path d="M57 53C43 46 21 47 17 60C12 76 28 91 41 87C51 84 56 68 58 57Z" fill="#1b1713"/>
-        <path d="M53 56C40 51 25 54 24 64C24 75 31 82 39 81C47 79 51 66 53 56Z" fill="#d87920"/>
-        <g stroke="#261a13" stroke-width="1.8" fill="none" stroke-linecap="round">
+        <path d="M55 42C43 25 27 11 16 10C13 11 15 29 21 40C28 48 40 52 55 49Z" fill="#D6A23A"/>
+        <path d="M57 53C43 46 21 47 17 60C12 76 28 91 41 87C51 84 56 68 58 57Z" fill="#11100E"/>
+        <path d="M53 56C40 51 25 54 24 64C24 75 31 82 39 81C47 79 51 66 53 56Z" fill="#B98224"/>
+        <g stroke="#090909" stroke-width="1.8" fill="none" stroke-linecap="round">
           <path d="M56 46 18 11M48 39 27 15M42 33 19 27M50 43 23 39M45 45 32 48M53 56 26 62M53 56 34 79M53 56 43 75M34 59 33 70"/>
           <path d="M19 27 28 27 27 15M23 39 35 37 32 48"/>
         </g>
-        <g fill="#f7e9c7">
+        <g fill="#F0D27A">
           <ellipse cx="12" cy="13" rx="1.5" ry="2.4"/>
           <ellipse cx="13" cy="22" rx="1.5" ry="2.2"/>
           <ellipse cx="16" cy="32" rx="1.5" ry="2.2"/>
@@ -170,11 +170,11 @@
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
         <g class="micte-monarch__wing">${wing}</g>
         <g class="micte-monarch__wing micte-monarch__wing--right"><g transform="translate(120 0) scale(-1 1)">${wing}</g></g>
-        <path d="M58 36C54 27 52 24 49 23M62 36C66 27 68 24 71 23" stroke="#201b16" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-        <ellipse cx="60" cy="56" rx="3" ry="18" fill="#171511"/>
-        <ellipse cx="60" cy="42" rx="4" ry="8" fill="#211c16"/>
+        <path d="M58 36C54 27 52 24 49 23M62 36C66 27 68 24 71 23" stroke="#090909" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <ellipse cx="60" cy="56" rx="3" ry="18" fill="#10100E"/>
+        <ellipse cx="60" cy="42" rx="4" ry="8" fill="#16130D"/>
         <circle cx="60" cy="34" r="3.7" fill="#171511"/>
-        <path d="M59 44v20" stroke="#d9b083" stroke-width="1" opacity=".65"/>
+        <path d="M59 44v20" stroke="#E3BD61" stroke-width="1" opacity=".65"/>
       </svg>`;
     }
 

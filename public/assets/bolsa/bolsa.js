@@ -326,6 +326,37 @@
         "mb-photo"
       );
 
+      const productoId = String(p?.id || "");
+
+      if (productoId) {
+        box.tabIndex = 0;
+        box.setAttribute("role", "button");
+        box.setAttribute(
+          "aria-label",
+          `Ver detalles de ${p.name || "la pieza"}`
+        );
+
+        box.title = "Ver detalles de esta pieza";
+
+        const solicitarDetalle = () => {
+          document.dispatchEvent(
+            new CustomEvent("micte:abrir-detalle", {
+              detail: { id: productoId }
+            })
+          );
+        };
+
+        box.addEventListener("click", solicitarDetalle);
+
+        // Acceso mediante teclado.
+        box.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            solicitarDetalle();
+          }
+        });
+      }
+
     box.textContent = "Micté";
 
     try {

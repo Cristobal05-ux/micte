@@ -585,3 +585,15 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* CORRECCIÓN DE TIPOGRAFÍA EN IPHONE Y MÓVILES */
+
+@media (max-width: 700px) {
+  #siguiente-apartado .slogan-line--secondary {
+    font-family: var(--font-body);
+    font-size: 15px !important;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}

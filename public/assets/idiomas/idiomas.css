@@ -106,3 +106,12 @@
     font-size: 17px;
   }
 }
+
+/* TAMAÑO DEL SELECTOR DE IDIOMA EN EL HEADER */
+
+.site-header .primary-nav .micte-idioma select[data-idioma-select] {
+  font-family: var(--font-body, "Montserrat", sans-serif);
+  font-size: clamp(14px, 1vw, 16px);
+  font-weight: 400;
+  line-height: 1.2;
+}
